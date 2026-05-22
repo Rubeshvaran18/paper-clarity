@@ -13,7 +13,12 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppVisualsRouteImport } from './routes/app.visuals'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as AppPresentationsRouteImport } from './routes/app.presentations'
 import { Route as AppPapersRouteImport } from './routes/app.papers'
+import { Route as AppMindmapsRouteImport } from './routes/app.mindmaps'
+import { Route as AppFlashcardsRouteImport } from './routes/app.flashcards'
+import { Route as AppCitationsRouteImport } from './routes/app.citations'
 import { Route as AppChatRouteImport } from './routes/app.chat'
 import { Route as AppPapersPaperIdRouteImport } from './routes/app.papers.$paperId'
 
@@ -37,9 +42,34 @@ const AppVisualsRoute = AppVisualsRouteImport.update({
   path: '/visuals',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPresentationsRoute = AppPresentationsRouteImport.update({
+  id: '/presentations',
+  path: '/presentations',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPapersRoute = AppPapersRouteImport.update({
   id: '/papers',
   path: '/papers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMindmapsRoute = AppMindmapsRouteImport.update({
+  id: '/mindmaps',
+  path: '/mindmaps',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFlashcardsRoute = AppFlashcardsRouteImport.update({
+  id: '/flashcards',
+  path: '/flashcards',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCitationsRoute = AppCitationsRouteImport.update({
+  id: '/citations',
+  path: '/citations',
   getParentRoute: () => AppRoute,
 } as any)
 const AppChatRoute = AppChatRouteImport.update({
@@ -57,7 +87,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/app/chat': typeof AppChatRoute
+  '/app/citations': typeof AppCitationsRoute
+  '/app/flashcards': typeof AppFlashcardsRoute
+  '/app/mindmaps': typeof AppMindmapsRoute
   '/app/papers': typeof AppPapersRouteWithChildren
+  '/app/presentations': typeof AppPresentationsRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/visuals': typeof AppVisualsRoute
   '/app/': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
@@ -65,7 +100,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app/chat': typeof AppChatRoute
+  '/app/citations': typeof AppCitationsRoute
+  '/app/flashcards': typeof AppFlashcardsRoute
+  '/app/mindmaps': typeof AppMindmapsRoute
   '/app/papers': typeof AppPapersRouteWithChildren
+  '/app/presentations': typeof AppPresentationsRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/visuals': typeof AppVisualsRoute
   '/app': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
@@ -75,7 +115,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/app/chat': typeof AppChatRoute
+  '/app/citations': typeof AppCitationsRoute
+  '/app/flashcards': typeof AppFlashcardsRoute
+  '/app/mindmaps': typeof AppMindmapsRoute
   '/app/papers': typeof AppPapersRouteWithChildren
+  '/app/presentations': typeof AppPresentationsRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/visuals': typeof AppVisualsRoute
   '/app/': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
@@ -86,7 +131,12 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/app/chat'
+    | '/app/citations'
+    | '/app/flashcards'
+    | '/app/mindmaps'
     | '/app/papers'
+    | '/app/presentations'
+    | '/app/settings'
     | '/app/visuals'
     | '/app/'
     | '/app/papers/$paperId'
@@ -94,7 +144,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/app/chat'
+    | '/app/citations'
+    | '/app/flashcards'
+    | '/app/mindmaps'
     | '/app/papers'
+    | '/app/presentations'
+    | '/app/settings'
     | '/app/visuals'
     | '/app'
     | '/app/papers/$paperId'
@@ -103,7 +158,12 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/app/chat'
+    | '/app/citations'
+    | '/app/flashcards'
+    | '/app/mindmaps'
     | '/app/papers'
+    | '/app/presentations'
+    | '/app/settings'
     | '/app/visuals'
     | '/app/'
     | '/app/papers/$paperId'
@@ -144,11 +204,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppVisualsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/presentations': {
+      id: '/app/presentations'
+      path: '/presentations'
+      fullPath: '/app/presentations'
+      preLoaderRoute: typeof AppPresentationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/papers': {
       id: '/app/papers'
       path: '/papers'
       fullPath: '/app/papers'
       preLoaderRoute: typeof AppPapersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/mindmaps': {
+      id: '/app/mindmaps'
+      path: '/mindmaps'
+      fullPath: '/app/mindmaps'
+      preLoaderRoute: typeof AppMindmapsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/flashcards': {
+      id: '/app/flashcards'
+      path: '/flashcards'
+      fullPath: '/app/flashcards'
+      preLoaderRoute: typeof AppFlashcardsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/citations': {
+      id: '/app/citations'
+      path: '/citations'
+      fullPath: '/app/citations'
+      preLoaderRoute: typeof AppCitationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/chat': {
@@ -182,14 +277,24 @@ const AppPapersRouteWithChildren = AppPapersRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppChatRoute: typeof AppChatRoute
+  AppCitationsRoute: typeof AppCitationsRoute
+  AppFlashcardsRoute: typeof AppFlashcardsRoute
+  AppMindmapsRoute: typeof AppMindmapsRoute
   AppPapersRoute: typeof AppPapersRouteWithChildren
+  AppPresentationsRoute: typeof AppPresentationsRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppVisualsRoute: typeof AppVisualsRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppChatRoute: AppChatRoute,
+  AppCitationsRoute: AppCitationsRoute,
+  AppFlashcardsRoute: AppFlashcardsRoute,
+  AppMindmapsRoute: AppMindmapsRoute,
   AppPapersRoute: AppPapersRouteWithChildren,
+  AppPresentationsRoute: AppPresentationsRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppVisualsRoute: AppVisualsRoute,
   AppIndexRoute: AppIndexRoute,
 }
@@ -203,3 +308,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

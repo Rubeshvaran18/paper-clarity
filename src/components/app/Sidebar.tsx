@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const nav = [
+const nav: { to: string; label: string; icon: any; exact?: boolean }[] = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/app/papers", label: "My Papers", icon: FileText },
   { to: "/app/chat", label: "AI Chat", icon: MessageSquare },
@@ -15,7 +15,7 @@ const nav = [
   { to: "/app/presentations", label: "Presentations", icon: Presentation },
   { to: "/app/citations", label: "Citation Graph", icon: GitBranch },
   { to: "/app/settings", label: "Settings", icon: Settings },
-] as const;
+];
 
 export function AppSidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -46,7 +46,7 @@ export function AppSidebar() {
           return (
             <Link
               key={n.to}
-              to={n.to}
+              to={n.to as any}
               className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all ${
                 active
                   ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"

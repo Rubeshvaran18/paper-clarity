@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppVisualsRouteImport } from './routes/app.visuals'
 import { Route as AppPapersRouteImport } from './routes/app.papers'
 import { Route as AppChatRouteImport } from './routes/app.chat'
 import { Route as AppPapersPaperIdRouteImport } from './routes/app.papers.$paperId'
@@ -29,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVisualsRoute = AppVisualsRouteImport.update({
+  id: '/visuals',
+  path: '/visuals',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPapersRoute = AppPapersRouteImport.update({
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/app/chat': typeof AppChatRoute
   '/app/papers': typeof AppPapersRouteWithChildren
+  '/app/visuals': typeof AppVisualsRoute
   '/app/': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app/chat': typeof AppChatRoute
   '/app/papers': typeof AppPapersRouteWithChildren
+  '/app/visuals': typeof AppVisualsRoute
   '/app': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/app': typeof AppRouteWithChildren
   '/app/chat': typeof AppChatRoute
   '/app/papers': typeof AppPapersRouteWithChildren
+  '/app/visuals': typeof AppVisualsRoute
   '/app/': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
@@ -78,16 +87,24 @@ export interface FileRouteTypes {
     | '/app'
     | '/app/chat'
     | '/app/papers'
+    | '/app/visuals'
     | '/app/'
     | '/app/papers/$paperId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/app/chat' | '/app/papers' | '/app' | '/app/papers/$paperId'
+  to:
+    | '/'
+    | '/app/chat'
+    | '/app/papers'
+    | '/app/visuals'
+    | '/app'
+    | '/app/papers/$paperId'
   id:
     | '__root__'
     | '/'
     | '/app'
     | '/app/chat'
     | '/app/papers'
+    | '/app/visuals'
     | '/app/'
     | '/app/papers/$paperId'
   fileRoutesById: FileRoutesById
@@ -118,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/app/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/visuals': {
+      id: '/app/visuals'
+      path: '/visuals'
+      fullPath: '/app/visuals'
+      preLoaderRoute: typeof AppVisualsRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/papers': {
@@ -159,12 +183,14 @@ const AppPapersRouteWithChildren = AppPapersRoute._addFileChildren(
 interface AppRouteChildren {
   AppChatRoute: typeof AppChatRoute
   AppPapersRoute: typeof AppPapersRouteWithChildren
+  AppVisualsRoute: typeof AppVisualsRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppChatRoute: AppChatRoute,
   AppPapersRoute: AppPapersRouteWithChildren,
+  AppVisualsRoute: AppVisualsRoute,
   AppIndexRoute: AppIndexRoute,
 }
 

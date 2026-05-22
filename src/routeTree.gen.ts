@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppPapersRouteImport } from './routes/app.papers'
+import { Route as AppPapersPaperIdRouteImport } from './routes/app.papers.$paperId'
 
 const AppRoute = AppRouteImport.update({
   id: '/app',
@@ -34,31 +35,45 @@ const AppPapersRoute = AppPapersRouteImport.update({
   path: '/papers',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPapersPaperIdRoute = AppPapersPaperIdRouteImport.update({
+  id: '/$paperId',
+  path: '/$paperId',
+  getParentRoute: () => AppPapersRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
-  '/app/papers': typeof AppPapersRoute
+  '/app/papers': typeof AppPapersRouteWithChildren
   '/app/': typeof AppIndexRoute
+  '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/app/papers': typeof AppPapersRoute
+  '/app/papers': typeof AppPapersRouteWithChildren
   '/app': typeof AppIndexRoute
+  '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
-  '/app/papers': typeof AppPapersRoute
+  '/app/papers': typeof AppPapersRouteWithChildren
   '/app/': typeof AppIndexRoute
+  '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/app' | '/app/papers' | '/app/'
+  fullPaths: '/' | '/app' | '/app/papers' | '/app/' | '/app/papers/$paperId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/app/papers' | '/app'
-  id: '__root__' | '/' | '/app' | '/app/papers' | '/app/'
+  to: '/' | '/app/papers' | '/app' | '/app/papers/$paperId'
+  id:
+    | '__root__'
+    | '/'
+    | '/app'
+    | '/app/papers'
+    | '/app/'
+    | '/app/papers/$paperId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -96,16 +111,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPapersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/papers/$paperId': {
+      id: '/app/papers/$paperId'
+      path: '/$paperId'
+      fullPath: '/app/papers/$paperId'
+      preLoaderRoute: typeof AppPapersPaperIdRouteImport
+      parentRoute: typeof AppPapersRoute
+    }
   }
 }
 
+interface AppPapersRouteChildren {
+  AppPapersPaperIdRoute: typeof AppPapersPaperIdRoute
+}
+
+const AppPapersRouteChildren: AppPapersRouteChildren = {
+  AppPapersPaperIdRoute: AppPapersPaperIdRoute,
+}
+
+const AppPapersRouteWithChildren = AppPapersRoute._addFileChildren(
+  AppPapersRouteChildren,
+)
+
 interface AppRouteChildren {
-  AppPapersRoute: typeof AppPapersRoute
+  AppPapersRoute: typeof AppPapersRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppPapersRoute: AppPapersRoute,
+  AppPapersRoute: AppPapersRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
 }
 

@@ -16,6 +16,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppPapersRouteImport } from './routes/app.papers'
+import { Route as AppPapersPaperIdRouteImport } from './routes/app.papers.$paperId'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -52,6 +53,11 @@ const AppPapersRoute = AppPapersRouteImport.update({
   path: '/papers',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPapersPaperIdRoute = AppPapersPaperIdRouteImport.update({
+  id: '/$paperId',
+  path: '/$paperId',
+  getParentRoute: () => AppPapersRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,16 +65,18 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
-  '/app/papers': typeof AppPapersRoute
+  '/app/papers': typeof AppPapersRouteWithChildren
   '/app/': typeof AppIndexRoute
+  '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
-  '/app/papers': typeof AppPapersRoute
+  '/app/papers': typeof AppPapersRouteWithChildren
   '/app': typeof AppIndexRoute
+  '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,8 +85,9 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
-  '/app/papers': typeof AppPapersRoute
+  '/app/papers': typeof AppPapersRouteWithChildren
   '/app/': typeof AppIndexRoute
+  '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,8 +99,16 @@ export interface FileRouteTypes {
     | '/signup'
     | '/app/papers'
     | '/app/'
+    | '/app/papers/$paperId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/reset-password' | '/signup' | '/app/papers' | '/app'
+  to:
+    | '/'
+    | '/login'
+    | '/reset-password'
+    | '/signup'
+    | '/app/papers'
+    | '/app'
+    | '/app/papers/$paperId'
   id:
     | '__root__'
     | '/'
@@ -101,6 +118,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/app/papers'
     | '/app/'
+    | '/app/papers/$paperId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -162,16 +180,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPapersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/papers/$paperId': {
+      id: '/app/papers/$paperId'
+      path: '/$paperId'
+      fullPath: '/app/papers/$paperId'
+      preLoaderRoute: typeof AppPapersPaperIdRouteImport
+      parentRoute: typeof AppPapersRoute
+    }
   }
 }
 
+interface AppPapersRouteChildren {
+  AppPapersPaperIdRoute: typeof AppPapersPaperIdRoute
+}
+
+const AppPapersRouteChildren: AppPapersRouteChildren = {
+  AppPapersPaperIdRoute: AppPapersPaperIdRoute,
+}
+
+const AppPapersRouteWithChildren = AppPapersRoute._addFileChildren(
+  AppPapersRouteChildren,
+)
+
 interface AppRouteChildren {
-  AppPapersRoute: typeof AppPapersRoute
+  AppPapersRoute: typeof AppPapersRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppPapersRoute: AppPapersRoute,
+  AppPapersRoute: AppPapersRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
 }
 

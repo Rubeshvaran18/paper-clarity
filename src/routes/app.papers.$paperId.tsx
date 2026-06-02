@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Download, FileText, MessageSquare, Network, Share2, BookOpen, Sparkles, Loader2, Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, MessageSquare, Network, Share2, BookOpen, Sparkles, Loader2, Trash2, Play } from "lucide-react";
+import { useState } from "react";
+import { SlideViewer } from "@/components/app/SlideViewer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -294,6 +296,7 @@ function PaperSlidesTab({ paperId, ready }: { paperId: string; ready: boolean })
     onSuccess: () => { toast.success("Presentation generated"); qc.invalidateQueries({ queryKey: ["presentations", paperId] }); qc.invalidateQueries({ queryKey: ["presentations"] }); },
     onError: (e: any) => toast.error(e?.message ?? "Failed"),
   });
+  const [viewing, setViewing] = useState<any>(null);
   return (
     <div className="space-y-4">
       <Button disabled={!ready || m.isPending} onClick={() => m.mutate()} className="rounded-full bg-gradient-primary">
@@ -301,7 +304,10 @@ function PaperSlidesTab({ paperId, ready }: { paperId: string; ready: boolean })
       </Button>
       {(q.data ?? []).map((p: any) => (
         <div key={p.id} className="rounded-2xl border border-border bg-card p-5 shadow-card">
-          <div className="text-sm font-semibold">{p.title}</div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-sm font-semibold">{p.title}</div>
+            <Button size="sm" onClick={() => setViewing(p)} className="rounded-full bg-gradient-primary"><Play className="mr-2 h-3.5 w-3.5" /> Present</Button>
+          </div>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             {(p.slides ?? []).map((s: any, i: number) => (
               <div key={i} className="rounded-xl border border-border bg-background p-4">
@@ -315,6 +321,7 @@ function PaperSlidesTab({ paperId, ready }: { paperId: string; ready: boolean })
           </div>
         </div>
       ))}
+      <SlideViewer open={!!viewing} onOpenChange={(v) => !v && setViewing(null)} title={viewing?.title ?? ""} slides={viewing?.slides ?? []} />
     </div>
   );
 }

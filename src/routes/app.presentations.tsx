@@ -3,8 +3,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listPresentations, deletePresentation } from "@/lib/generation.functions";
 import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
+import { Trash2, Play } from "lucide-react";
 import { toast } from "sonner";
+import { useState } from "react";
+import { SlideViewer } from "@/components/app/SlideViewer";
 
 export const Route = createFileRoute("/app/presentations")({ component: PresentationsPage });
 
@@ -17,6 +19,7 @@ function PresentationsPage() {
     mutationFn: (id: string) => del({ data: { id } }),
     onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["presentations"] }); },
   });
+  const [viewing, setViewing] = useState<any>(null);
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div>
@@ -33,7 +36,10 @@ function PresentationsPage() {
             <div key={p.id} className="rounded-2xl border border-border bg-card p-5 shadow-card">
               <div className="flex items-start justify-between gap-3">
                 <div className="text-sm font-semibold">{p.title}</div>
-                <Button variant="ghost" size="icon" onClick={() => delM.mutate(p.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                <div className="flex items-center gap-1">
+                  <Button size="sm" onClick={() => setViewing(p)} className="rounded-full bg-gradient-primary"><Play className="mr-2 h-3.5 w-3.5" /> Present</Button>
+                  <Button variant="ghost" size="icon" onClick={() => delM.mutate(p.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                </div>
               </div>
               <div className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {(p.slides ?? []).map((s: any, i: number) => (
@@ -50,6 +56,7 @@ function PresentationsPage() {
           ))}
         </div>
       )}
+      <SlideViewer open={!!viewing} onOpenChange={(v) => !v && setViewing(null)} title={viewing?.title ?? ""} slides={viewing?.slides ?? []} />
     </div>
   );
 }

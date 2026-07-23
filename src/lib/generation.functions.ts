@@ -209,6 +209,61 @@ export const toggleVisualFavorite = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+// Plan and generate a full curated set of scientific visuals for a paper in one call.
+export const autoGenerateVisualsForPaper = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { paperId: string; style?: string; count?: number }) => z.object({
+    paperId: z.string().uuid(),
+    style: z.string().max(40).optional(),
+    count: z.number().int().min(3).max(8).optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const ctx = await loadPaperContext(supabase, data.paperId);
+    const style = data.style ?? "realistic";
+    const count = data.count ?? 6;
+    const plan = await callAITool<{ visuals: { title: string; category: string; prompt: string }[] }>({
+      messages: [
+        { role: "system", content: "You plan a curated set of high-value scientific visuals for a research paper. Each has a short title, a category (one of: illustration, pathway, molecular, cell, dna, lab, infographic), and a detailed image-generation prompt. Prompts must be scientifically accurate and publication-quality, with clearly labeled parts. Cover: methodology flowchart, key mechanism / process diagram, experimental setup, a results infographic, a conceptual overview, and one detailed structure or pathway most relevant to the paper. Do NOT include text like 'Figure 1'." },
+        { role: "user", content: `Plan ${count} visuals for this paper.\n\n${ctx}` },
+      ],
+      tool: {
+        name: "plan_visuals", description: "Plan visuals",
+        parameters: {
+          type: "object",
+          properties: {
+            visuals: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: { title: { type: "string" }, category: { type: "string" }, prompt: { type: "string" } },
+                required: ["title", "category", "prompt"], additionalProperties: false,
+              },
+            },
+          }, required: ["visuals"], additionalProperties: false,
+        },
+      },
+    });
+    const { generateAIImage } = await import("./ai-image.server");
+    const styleHint = STYLE_PROMPTS[style] ?? STYLE_PROMPTS.realistic;
+    const items = (plan.visuals ?? []).slice(0, count);
+    const results = await Promise.all(items.map(async (v) => {
+      try {
+        const fullPrompt = `Scientifically accurate ${v.category}: ${v.prompt}. Style: ${styleHint}. Include clear labels where appropriate. White background, high resolution, no watermarks, no page numbers.`;
+        const dataUrl = await generateAIImage(fullPrompt);
+        return { ...v, dataUrl };
+      } catch (e) {
+        return null;
+      }
+    }));
+    const rows = results.filter(Boolean).map((r: any) => ({
+      paper_id: data.paperId, user_id: userId, type: r.category, title: r.title,
+      content: { kind: "image", dataUrl: r.dataUrl, prompt: r.prompt, style, category: r.category },
+    }));
+    if (rows.length) await supabase.from("visuals").insert(rows);
+    return { count: rows.length };
+  });
+
 // ============ CITATIONS ============
 export const extractCitations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

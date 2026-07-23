@@ -1,13 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, useMemo } from "react";
-import { listVisuals, generateVisualImage, regenerateVisualImage, deleteVisual, toggleVisualFavorite } from "@/lib/generation.functions";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { listVisuals, generateVisualImage, regenerateVisualImage, deleteVisual, toggleVisualFavorite, autoGenerateVisualsForPaper } from "@/lib/generation.functions";
+import { getLatestPaper } from "@/lib/papers.functions";
 import { VisualCard } from "@/components/app/VisualCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Sparkles, Search, Wand2, ImageIcon, Star } from "lucide-react";
+import { Loader2, Sparkles, Search, Wand2, ImageIcon, Star, FileText, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/visuals")({ component: VisualsPage });
@@ -45,8 +46,16 @@ function VisualsPage() {
   const regen = useServerFn(regenerateVisualImage);
   const del = useServerFn(deleteVisual);
   const fav = useServerFn(toggleVisualFavorite);
+  const auto = useServerFn(autoGenerateVisualsForPaper);
+  const latestFn = useServerFn(getLatestPaper);
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["visuals", "all"], queryFn: () => list({ data: {} }) });
+  const latestQ = useQuery({ queryKey: ["latest-paper"], queryFn: () => latestFn() });
+  const paperId: string | undefined = latestQ.data?.id;
+  const q = useQuery({
+    queryKey: ["visuals", paperId ?? "all"],
+    queryFn: () => list({ data: paperId ? { paperId } : {} }),
+    enabled: !latestQ.isLoading,
+  });
 
   const [prompt, setPrompt] = useState("");
   const [style, setStyle] = useState("realistic");
@@ -56,7 +65,7 @@ function VisualsPage() {
   const [filterStyle, setFilterStyle] = useState<string>("all");
 
   const genM = useMutation({
-    mutationFn: () => gen({ data: { prompt, style, category } }),
+    mutationFn: () => gen({ data: { prompt, style, category, paperId } }),
     onSuccess: () => { toast.success("Visual generated"); setPrompt(""); qc.invalidateQueries({ queryKey: ["visuals"] }); },
     onError: (e: any) => toast.error(e?.message ?? "Failed"),
   });
@@ -70,6 +79,23 @@ function VisualsPage() {
     mutationFn: (v: { id: string; favorite: boolean }) => fav({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["visuals"] }),
   });
+  const autoM = useMutation({
+    mutationFn: () => auto({ data: { paperId: paperId!, style } }),
+    onSuccess: (r: any) => { toast.success(`Generated ${r?.count ?? 0} visuals from your paper`); qc.invalidateQueries({ queryKey: ["visuals"] }); },
+    onError: (e: any) => toast.error(e?.message ?? "Failed"),
+  });
+
+  // Auto-run once when the user has a processed paper but no visuals yet for it.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoRan.current) return;
+    if (latestQ.isLoading || q.isLoading) return;
+    if (!paperId) return;
+    if ((q.data?.length ?? 0) > 0) return;
+    autoRan.current = true;
+    autoM.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paperId, q.data, q.isLoading, latestQ.isLoading]);
 
   const filtered = useMemo(() => {
     const s = search.toLowerCase().trim();
@@ -81,18 +107,47 @@ function VisualsPage() {
     });
   }, [q.data, search, showFavs, filterStyle]);
 
+  const noPaper = !latestQ.isLoading && !paperId;
+  const autoBusy = autoM.isPending;
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Visual Library</h1>
-          <p className="mt-1 text-sm text-muted-foreground">AI-generated scientific illustrations, diagrams, and infographics.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {latestQ.data ? (
+              <>Auto-generated from your latest paper · <span className="font-medium text-foreground">{latestQ.data.title}</span></>
+            ) : "AI-generated scientific illustrations, diagrams, and infographics from your uploaded papers."}
+          </p>
         </div>
+        {paperId && (
+          <Button variant="outline" size="sm" className="rounded-full" disabled={autoBusy} onClick={() => autoM.mutate()}>
+            {autoBusy ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-2 h-3.5 w-3.5" />}
+            {autoBusy ? "Generating…" : "Regenerate set from paper"}
+          </Button>
+        )}
       </div>
+
+      {noPaper && (
+        <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center text-sm text-muted-foreground">
+          Upload a research paper first — <Link to="/app" className="text-primary hover:underline">go to the dashboard</Link>. Once processed, this library will automatically fill with scientifically accurate visuals from your paper.
+        </div>
+      )}
+
+      {autoBusy && (
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-gradient-soft p-4 text-sm">
+          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          Analyzing your paper and generating publication-quality visuals…
+        </div>
+      )}
 
       {/* Generator */}
       <div className="rounded-2xl border border-border bg-gradient-soft p-5 shadow-card">
-        <div className="flex items-center gap-2 text-sm font-semibold"><Wand2 className="h-4 w-4 text-primary" /> Generate a new visual</div>
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <Wand2 className="h-4 w-4 text-primary" /> Generate an extra visual
+          {paperId && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary"><FileText className="h-3 w-3" /> Linked to your paper</span>}
+        </div>
         <Textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}

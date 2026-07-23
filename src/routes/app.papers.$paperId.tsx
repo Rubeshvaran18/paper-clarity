@@ -207,40 +207,6 @@ function PaperVisualsTab({ paperId, ready }: { paperId: string; ready: boolean }
   );
 }
 
-function PaperCitationsTab({ paperId, ready }: { paperId: string; ready: boolean }) {
-  const qc = useQueryClient();
-  const list = useServerFn(listCitations);
-  const ext = useServerFn(extractCitations);
-  const q = useQuery({ queryKey: ["citations", paperId], queryFn: () => list({ data: { paperId } }) });
-  const m = useMutation({
-    mutationFn: () => ext({ data: { paperId } }),
-    onSuccess: () => { toast.success("Citations extracted"); qc.invalidateQueries({ queryKey: ["citations", paperId] }); qc.invalidateQueries({ queryKey: ["dashboard"] }); },
-    onError: (e: any) => toast.error(e?.message ?? "Failed"),
-  });
-  return (
-    <div className="space-y-4">
-      <Button disabled={!ready || m.isPending} onClick={() => m.mutate()} className="rounded-full bg-gradient-primary">
-        {m.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />} Extract citations
-      </Button>
-      {q.isLoading ? <div className="h-32 animate-pulse rounded-2xl bg-muted" /> : (q.data?.length ?? 0) === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center text-sm text-muted-foreground">No citations extracted yet.</div>
-      ) : (
-        <div className="rounded-2xl border border-border bg-card shadow-card">
-          <ul className="divide-y divide-border">
-            {(q.data ?? []).map((c: any) => (
-              <li key={c.id} className="p-4">
-                <div className="text-sm font-medium">{c.cited_title}</div>
-                <div className="mt-0.5 text-xs text-muted-foreground">{c.cited_authors ?? "—"}{c.year ? ` · ${c.year}` : ""}</div>
-                {c.relation && <div className="mt-1.5 text-xs text-muted-foreground italic">{c.relation}</div>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function PaperSlidesTab({ paperId, ready }: { paperId: string; ready: boolean }) {
   const qc = useQueryClient();
   const list = useServerFn(listPresentations);

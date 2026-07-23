@@ -1,4 +1,4 @@
-import { Layers, Network, Sparkles } from "lucide-react";
+import { Layers, GitBranch, Sparkles } from "lucide-react";
 
 export function Showcase() {
   return (
@@ -35,20 +35,20 @@ export function Showcase() {
             </div>
           </div>
 
-          {/* Card 2 - mind map */}
+          {/* Card 2 - citation graph */}
           <div className="group relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/5 via-card to-card p-6 shadow-card transition hover:shadow-elegant">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Network className="h-3.5 w-3.5 text-primary" /> Mind map
+              <GitBranch className="h-3.5 w-3.5 text-primary" /> Citation graph
             </div>
             <div className="relative mt-4 h-44">
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-gradient-primary px-3 py-1.5 text-xs font-medium text-white shadow-glow">
-                Transformer
+                This paper
               </div>
               {[
-                { l: "Attention", x: "10%", y: "10%" },
-                { l: "Encoder", x: "80%", y: "15%" },
-                { l: "Decoder", x: "5%", y: "75%" },
-                { l: "FFN", x: "85%", y: "75%" },
+                { l: "Vaswani 2017", x: "10%", y: "10%" },
+                { l: "Bahdanau 2015", x: "80%", y: "15%" },
+                { l: "LeCun 1998", x: "5%", y: "75%" },
+                { l: "Hinton 2012", x: "85%", y: "75%" },
               ].map((n) => (
                 <div
                   key={n.l}

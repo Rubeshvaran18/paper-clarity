@@ -5,7 +5,7 @@ import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid,
   PieChart, Pie, Cell,
 } from "recharts";
-import { ArrowUpRight, Brain, FileText, Sparkles, TrendingUp, Zap } from "lucide-react";
+import { ArrowUpRight, Brain, FileText, Sparkles, TrendingUp } from "lucide-react";
 import { UploadZone } from "@/components/app/UploadZone";
 import { PaperCard } from "@/components/app/PaperCard";
 import { getDashboardStats, listPapers } from "@/lib/papers.functions";
@@ -31,7 +31,6 @@ function Dashboard() {
   const stats = [
     { label: "Papers analyzed", value: counts.papers, icon: FileText },
     { label: "Visuals generated", value: counts.visuals, icon: Sparkles },
-    { label: "Flashcards", value: counts.flashcards, icon: Zap },
     { label: "Citations mapped", value: counts.citations, icon: Brain },
   ];
 
@@ -43,14 +42,14 @@ function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Welcome back, {firstName} 👋</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Upload a paper to get instant summaries, visuals, and flashcards.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Upload a paper to get instant summaries, visuals, and citations.</p>
         </div>
         <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground shadow-card">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> All systems operational
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map((s) => (
           <div key={s.label} className="group rounded-2xl border border-border bg-card p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-elegant">
             <div className="flex items-center justify-between">

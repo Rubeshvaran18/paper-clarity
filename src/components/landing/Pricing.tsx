@@ -17,7 +17,7 @@ const tiers = [
     price: "$19",
     sub: "per month",
     desc: "For researchers and grad students.",
-    features: ["Unlimited papers", "All visual types", "AI chat (GPT-4 class)", "Mind maps & flashcards", "PPT export", "Priority processing"],
+    features: ["Unlimited papers", "All visual types", "AI chat (GPT-4 class)", "PPT export", "Priority processing"],
     cta: "Go Pro",
     highlight: true,
   },

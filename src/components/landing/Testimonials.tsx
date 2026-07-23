@@ -1,5 +1,5 @@
 const items = [
-  { quote: "Papertwin cut my literature review from weeks to days. The mind maps are unreal.", name: "Dr. Lena Park", role: "Postdoc, MIT CSAIL" },
+  { quote: "Papertwin cut my literature review from weeks to days. The auto-generated diagrams are unreal.", name: "Dr. Lena Park", role: "Postdoc, MIT CSAIL" },
   { quote: "It's like Notion + ChatGPT, but for research. My lab can't go back.", name: "Arjun Mehra", role: "PhD candidate, Stanford" },
   { quote: "Diagrams that would take me an afternoon get generated in seconds.", name: "Sofia Lindgren", role: "ML Engineer, DeepMind" },
 ];

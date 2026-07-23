@@ -13,7 +13,7 @@ export function Hero() {
           <Sparkles className="h-3 w-3 text-primary" />
           <span>AI research workspace</span>
           <span className="h-3 w-px bg-border" />
-          <span className="text-foreground">New: Citation graph</span>
+          <span className="text-foreground">New: Auto-generated visuals</span>
         </div>
 
         <h1 className="animate-slide-up mx-auto mt-6 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">

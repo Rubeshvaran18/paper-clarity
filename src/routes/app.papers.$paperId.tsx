@@ -209,45 +209,6 @@ function PaperVisualsTab({ paperId, ready }: { paperId: string; ready: boolean }
   );
 }
 
-function PaperFlashcardsTab({ paperId, ready }: { paperId: string; ready: boolean }) {
-  const qc = useQueryClient();
-  const list = useServerFn(listFlashcards);
-  const gen = useServerFn(generateFlashcards);
-  const q = useQuery({ queryKey: ["flashcards", paperId], queryFn: () => list({ data: { paperId } }) });
-  const m = useMutation({
-    mutationFn: () => gen({ data: { paperId, count: 10 } }),
-    onSuccess: () => { toast.success("Flashcards ready"); qc.invalidateQueries({ queryKey: ["flashcards", paperId] }); qc.invalidateQueries({ queryKey: ["dashboard"] }); },
-    onError: (e: any) => toast.error(e?.message ?? "Failed"),
-  });
-  return (
-    <div className="space-y-4">
-      <Button disabled={!ready || m.isPending} onClick={() => m.mutate()} className="rounded-full bg-gradient-primary">
-        {m.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />} Generate 10 flashcards
-      </Button>
-      {q.isLoading ? <div className="h-32 animate-pulse rounded-2xl bg-muted" /> : (q.data?.length ?? 0) === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center text-sm text-muted-foreground">No flashcards yet.</div>
-      ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          {(q.data ?? []).map((c: any) => <FlashCard key={c.id} card={c} />)}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function FlashCard({ card }: { card: any }) {
-  return (
-    <details className="group rounded-2xl border border-border bg-card p-4 shadow-card">
-      <summary className="cursor-pointer list-none">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{card.difficulty}</div>
-        <div className="mt-1 text-sm font-medium">{card.question}</div>
-        <div className="mt-2 text-[11px] text-primary group-open:hidden">Reveal answer →</div>
-      </summary>
-      <div className="mt-3 border-t border-border pt-3 text-sm text-muted-foreground">{card.answer}</div>
-    </details>
-  );
-}
-
 function PaperCitationsTab({ paperId, ready }: { paperId: string; ready: boolean }) {
   const qc = useQueryClient();
   const list = useServerFn(listCitations);

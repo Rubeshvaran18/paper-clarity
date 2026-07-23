@@ -159,13 +159,13 @@ export const generateVisualImage = createServerFn({ method: "POST" })
     const styleHint = STYLE_PROMPTS[style] ?? STYLE_PROMPTS.realistic;
     let paperContext = "";
     if (data.paperId) {
-      const { data: p } = await supabase.from("papers").select("title,summary,keywords").eq("id", data.paperId).maybeSingle();
+      const { data: p } = await supabase.from("papers").select("title,summary,keywords").eq("id", data.paperId).maybeSingle() as { data: any };
       if (p) paperContext = ` Related to research paper "${p.title}"${p.keywords?.length ? ` (${p.keywords.slice(0, 5).join(", ")})` : ""}.`;
     }
     const fullPrompt = `Scientifically accurate ${data.category ?? "illustration"}: ${data.prompt}.${paperContext} Style: ${styleHint}. Include clear labels where appropriate. White background, high resolution, no watermarks.`;
     const dataUrl = await generateAIImage(fullPrompt);
     const { data: saved, error } = await supabase.from("visuals").insert({
-      paper_id: data.paperId ?? null,
+      paper_id: (data.paperId ?? null) as any,
       user_id: userId,
       type: data.category ?? "illustration",
       title: data.title ?? data.prompt.slice(0, 80),
@@ -184,7 +184,7 @@ export const regenerateVisualImage = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { data: v } = await supabase.from("visuals").select("*").eq("id", data.id).maybeSingle();
+    const { data: v } = await supabase.from("visuals").select("*").eq("id", data.id).maybeSingle() as { data: any };
     if (!v) throw new Error("Visual not found");
     const { generateAIImage } = await import("./ai-image.server");
     const prompt = data.prompt ?? v.content?.prompt ?? v.title;
@@ -193,7 +193,7 @@ export const regenerateVisualImage = createServerFn({ method: "POST" })
     const fullPrompt = `Scientifically accurate illustration: ${prompt}. Style: ${styleHint}. Clear labels, white background, high resolution.`;
     const dataUrl = await generateAIImage(fullPrompt);
     const { data: saved, error } = await supabase.from("visuals").update({
-      content: { ...v.content, kind: "image", dataUrl, prompt, style },
+      content: { ...(v.content ?? {}), kind: "image", dataUrl, prompt, style },
     }).eq("id", data.id).select("id,type,title,content,paper_id,created_at").single();
     if (error) throw new Error(error.message);
     return saved;
@@ -203,9 +203,9 @@ export const toggleVisualFavorite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string; favorite: boolean }) => z.object({ id: z.string().uuid(), favorite: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { data: v } = await context.supabase.from("visuals").select("content").eq("id", data.id).maybeSingle();
+    const { data: v } = await context.supabase.from("visuals").select("content").eq("id", data.id).maybeSingle() as { data: any };
     if (!v) throw new Error("Not found");
-    await context.supabase.from("visuals").update({ content: { ...v.content, favorite: data.favorite } }).eq("id", data.id);
+    await context.supabase.from("visuals").update({ content: { ...(v.content ?? {}), favorite: data.favorite } }).eq("id", data.id);
     return { ok: true };
   });
 

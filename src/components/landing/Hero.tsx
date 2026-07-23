@@ -23,7 +23,7 @@ export function Hero() {
 
         <p className="animate-slide-up mx-auto mt-6 max-w-2xl text-balance text-base text-muted-foreground sm:text-lg">
           Upload any paper. Papertwin summarizes it, extracts key concepts, generates diagrams,
-          builds flashcards, and lets you chat with the content — in seconds.
+          builds visual diagrams, and lets you chat with the content — in seconds.
         </p>
 
         <div className="animate-slide-up mt-8 flex flex-wrap items-center justify-center gap-3">

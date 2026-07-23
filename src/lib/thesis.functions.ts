@@ -126,7 +126,7 @@ export const generateThesisDoc = createServerFn({ method: "POST" })
       previousMarkdown: z.string().max(80000).optional(),
     }).parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
     const { text, meta } = await loadPaperContext(supabase, data.paperId);
     const spec = DOC_SPECS[data.docType];
     const length = data.length ?? "medium";
@@ -148,8 +148,21 @@ export const generateThesisDoc = createServerFn({ method: "POST" })
       { role: "user", content: userPrompt },
     ], "google/gemini-2.5-pro");
 
+    const finalMd = markdown.trim();
+    // Persist full-document generations so they survive navigation.
+    if (!data.sectionOnly) {
+      await supabase.from("theses").upsert({
+        user_id: userId,
+        paper_id: data.paperId,
+        doc_type: data.docType,
+        label: spec.label,
+        markdown: finalMd,
+        length, style, citation, language,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "user_id,paper_id,doc_type" });
+    }
     return {
-      markdown: markdown.trim(),
+      markdown: finalMd,
       docType: data.docType,
       label: spec.label,
       paperTitle: (meta as any).title as string,
@@ -157,3 +170,40 @@ export const generateThesisDoc = createServerFn({ method: "POST" })
   });
 
 export const listThesisDocTypes = () => Object.entries(DOC_SPECS).map(([id, s]) => ({ id, label: s.label }));
+
+export const getThesisForPaper = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { paperId: string; docType: string }) =>
+    z.object({ paperId: z.string().uuid(), docType: z.enum(DOC_TYPES) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await context.supabase
+      .from("theses")
+      .select("markdown,label,doc_type,length,style,citation,language,updated_at")
+      .eq("paper_id", data.paperId)
+      .eq("doc_type", data.docType)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return row ?? null;
+  });
+
+export const saveThesisMarkdown = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { paperId: string; docType: string; markdown: string }) =>
+    z.object({
+      paperId: z.string().uuid(),
+      docType: z.enum(DOC_TYPES),
+      markdown: z.string().max(200000),
+    }).parse(d))
+  .handler(async ({ data, context }) => {
+    const spec = DOC_SPECS[data.docType];
+    const { error } = await context.supabase.from("theses").upsert({
+      user_id: context.userId,
+      paper_id: data.paperId,
+      doc_type: data.docType,
+      label: spec.label,
+      markdown: data.markdown,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id,paper_id,doc_type" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

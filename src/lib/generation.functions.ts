@@ -215,16 +215,16 @@ export const autoGenerateVisualsForPaper = createServerFn({ method: "POST" })
   .inputValidator((d: { paperId: string; style?: string; count?: number }) => z.object({
     paperId: z.string().uuid(),
     style: z.string().max(40).optional(),
-    count: z.number().int().min(3).max(8).optional(),
+    count: z.number().int().min(1).max(4).optional(),
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const ctx = await loadPaperContext(supabase, data.paperId);
     const style = data.style ?? "realistic";
-    const count = data.count ?? 6;
+    const count = data.count ?? 3;
     const plan = await callAITool<{ visuals: { title: string; category: string; prompt: string }[] }>({
       messages: [
-        { role: "system", content: "You plan a curated set of high-value scientific visuals for a research paper. Each has a short title, a category (one of: illustration, pathway, molecular, cell, dna, lab, infographic), and a detailed image-generation prompt. Prompts must be scientifically accurate and publication-quality, with clearly labeled parts. Cover: methodology flowchart, key mechanism / process diagram, experimental setup, a results infographic, a conceptual overview, and one detailed structure or pathway most relevant to the paper. Do NOT include text like 'Figure 1'." },
+        { role: "system", content: "You plan a small, curated set of the MOST important scientific visuals for a research paper (never more than requested). Each has a short title, a category (one of: illustration, pathway, molecular, cell, dna, lab, infographic), and a detailed image-generation prompt. Prompts must be scientifically accurate and publication-quality, with clearly labeled parts. Prefer: the core mechanism / process diagram, the methodology or experimental setup, and one conceptual overview or key structure. Do NOT include text like 'Figure 1'." },
         { role: "user", content: `Plan ${count} visuals for this paper.\n\n${ctx}` },
       ],
       tool: {

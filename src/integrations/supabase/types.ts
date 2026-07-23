@@ -262,6 +262,59 @@ export type Database = {
         }
         Relationships: []
       }
+      theses: {
+        Row: {
+          citation: string | null
+          created_at: string
+          doc_type: string
+          id: string
+          label: string | null
+          language: string | null
+          length: string | null
+          markdown: string
+          paper_id: string
+          style: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          citation?: string | null
+          created_at?: string
+          doc_type: string
+          id?: string
+          label?: string | null
+          language?: string | null
+          length?: string | null
+          markdown: string
+          paper_id: string
+          style?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          citation?: string | null
+          created_at?: string
+          doc_type?: string
+          id?: string
+          label?: string | null
+          language?: string | null
+          length?: string | null
+          markdown?: string
+          paper_id?: string
+          style?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "theses_paper_id_fkey"
+            columns: ["paper_id"]
+            isOneToOne: false
+            referencedRelation: "papers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       visuals: {
         Row: {
           content: Json

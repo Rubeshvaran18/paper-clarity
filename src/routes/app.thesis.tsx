@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { marked } from "marked";
 import { Loader2, Sparkles, Download, FileDown, RefreshCw, GraduationCap } from "lucide-react";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { getLatestPaper } from "@/lib/papers.functions";
-import { generateThesisDoc } from "@/lib/thesis.functions";
+import { generateThesisDoc, getThesisForPaper, saveThesisMarkdown } from "@/lib/thesis.functions";
 
 export const Route = createFileRoute("/app/thesis")({ component: ThesisPage });
 
@@ -30,6 +30,9 @@ const DOC_TYPES: { id: any; label: string; blurb: string }[] = [
 function ThesisPage() {
   const latestFn = useServerFn(getLatestPaper);
   const genFn = useServerFn(generateThesisDoc);
+  const getSavedFn = useServerFn(getThesisForPaper);
+  const saveFn = useServerFn(saveThesisMarkdown);
+  const qc = useQueryClient();
   const latestQ = useQuery({ queryKey: ["latest-paper"], queryFn: () => latestFn() });
   const paperId: string | undefined = latestQ.data?.id;
 
@@ -40,6 +43,26 @@ function ThesisPage() {
   const [language, setLanguage] = useState("English");
   const [markdown, setMarkdown] = useState("");
   const [label, setLabel] = useState("");
+
+  // Load cached thesis for the current paper + doc type.
+  const savedQ = useQuery({
+    queryKey: ["thesis", paperId, docType],
+    queryFn: () => getSavedFn({ data: { paperId: paperId!, docType: docType as any } }),
+    enabled: !!paperId,
+  });
+  useEffect(() => {
+    if (savedQ.data) {
+      setMarkdown(savedQ.data.markdown ?? "");
+      setLabel(savedQ.data.label ?? "");
+      if (savedQ.data.length) setLength(savedQ.data.length as any);
+      if (savedQ.data.style) setStyle(savedQ.data.style as any);
+      if (savedQ.data.citation) setCitation(savedQ.data.citation as any);
+      if (savedQ.data.language) setLanguage(savedQ.data.language);
+    } else if (savedQ.isFetched) {
+      setMarkdown("");
+      setLabel("");
+    }
+  }, [savedQ.data, savedQ.isFetched, docType]);
 
   const gen = useMutation({
     mutationFn: (vars: { sectionOnly?: string }) => genFn({
@@ -52,11 +75,16 @@ function ThesisPage() {
       if (vars.sectionOnly && markdown) {
         // Replace the matching section in the existing markdown
         const rx = new RegExp(`(^|\\n)#{2,3}\\s*${escapeRe(vars.sectionOnly)}[\\s\\S]*?(?=\\n#{1,3}\\s|$)`, "i");
-        setMarkdown((prev) => prev.replace(rx, `\n${res.markdown.trim()}\n`));
+        setMarkdown((prev) => {
+          const next = prev.replace(rx, `\n${res.markdown.trim()}\n`);
+          if (paperId) saveFn({ data: { paperId, docType: docType as any, markdown: next } }).catch(() => {});
+          return next;
+        });
         toast.success("Section regenerated");
       } else {
         setMarkdown(res.markdown);
         setLabel(res.label);
+        qc.invalidateQueries({ queryKey: ["thesis", paperId, docType] });
         toast.success("Document generated");
       }
     },
@@ -66,8 +94,16 @@ function ThesisPage() {
   const html = useMemo(() => (markdown ? (marked.parse(markdown, { async: false }) as string) : ""), [markdown]);
   const sections = useMemo(() => extractSections(markdown), [markdown]);
 
-  // reset generated doc when doc type changes
-  useEffect(() => { setMarkdown(""); }, [docType]);
+  // Persist manual edits (debounced) so navigating away and back preserves changes.
+  const dirtyRef = useRef(false);
+  useEffect(() => {
+    if (!paperId || !markdown) return;
+    if (!dirtyRef.current) { dirtyRef.current = true; return; }
+    const h = setTimeout(() => {
+      saveFn({ data: { paperId, docType: docType as any, markdown } }).catch(() => {});
+    }, 800);
+    return () => clearTimeout(h);
+  }, [markdown, paperId, docType, saveFn]);
 
   const noPaper = !latestQ.isLoading && !paperId;
 

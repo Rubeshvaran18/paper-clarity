@@ -1,4 +1,4 @@
-import { Layers, Presentation, Sparkles } from "lucide-react";
+import { Presentation, Sparkles } from "lucide-react";
 
 export function Showcase() {
   return (
@@ -13,7 +13,7 @@ export function Showcase() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-4 lg:grid-cols-3">
+        <div className="mt-12 grid gap-4 lg:grid-cols-2">
           {/* Card 1 */}
           <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card transition hover:shadow-elegant">
             <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
@@ -62,25 +62,6 @@ export function Showcase() {
                   ))}
                 </div>
               </div>
-            </div>
-          </div>
-
-          {/* Card 3 - architecture */}
-          <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card transition hover:shadow-elegant">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Layers className="h-3.5 w-3.5 text-primary" /> Architecture
-            </div>
-            <div className="mt-4 space-y-2">
-              {["Input embedding", "Multi-head attention", "Add & Norm", "Feed Forward", "Output"].map((s, i) => (
-                <div
-                  key={s}
-                  className="flex items-center justify-between rounded-lg border border-border bg-gradient-to-r from-primary/5 to-transparent px-3 py-2 text-xs font-medium"
-                  style={{ marginLeft: `${i * 4}px`, marginRight: `${i * 4}px` }}
-                >
-                  <span>{s}</span>
-                  <span className="text-primary">→</span>
-                </div>
-              ))}
             </div>
           </div>
         </div>

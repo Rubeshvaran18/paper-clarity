@@ -3,7 +3,6 @@ import { Navbar } from "@/components/landing/Navbar";
 import { Hero } from "@/components/landing/Hero";
 import { Features } from "@/components/landing/Features";
 import { Showcase } from "@/components/landing/Showcase";
-import { Testimonials } from "@/components/landing/Testimonials";
 import { Faq } from "@/components/landing/Faq";
 import { CtaFooter } from "@/components/landing/CtaFooter";
 
@@ -19,7 +18,6 @@ function Index() {
         <Hero />
         <Features />
         <Showcase />
-        <Testimonials />
         <Faq />
         <CtaFooter />
       </main>

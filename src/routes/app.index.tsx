@@ -5,7 +5,7 @@ import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid,
   PieChart, Pie, Cell,
 } from "recharts";
-import { ArrowUpRight, Brain, FileText, Sparkles, TrendingUp, Zap } from "lucide-react";
+import { ArrowUpRight, Brain, FileText, Sparkles, TrendingUp } from "lucide-react";
 import { UploadZone } from "@/components/app/UploadZone";
 import { PaperCard } from "@/components/app/PaperCard";
 import { getDashboardStats, listPapers } from "@/lib/papers.functions";
@@ -31,7 +31,6 @@ function Dashboard() {
   const stats = [
     { label: "Papers analyzed", value: counts.papers, icon: FileText },
     { label: "Visuals generated", value: counts.visuals, icon: Sparkles },
-    { label: "Flashcards", value: counts.flashcards, icon: Zap },
     { label: "Citations mapped", value: counts.citations, icon: Brain },
   ];
 
@@ -50,7 +49,7 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map((s) => (
           <div key={s.label} className="group rounded-2xl border border-border bg-card p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-elegant">
             <div className="flex items-center justify-between">

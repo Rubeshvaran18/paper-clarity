@@ -20,6 +20,7 @@ import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppPresentationsRouteImport } from './routes/app.presentations'
 import { Route as AppPapersRouteImport } from './routes/app.papers'
 import { Route as AppInfographicRouteImport } from './routes/app.infographic'
+import { Route as AppFiguresRouteImport } from './routes/app.figures'
 import { Route as AppChatRouteImport } from './routes/app.chat'
 import { Route as AppPapersPaperIdRouteImport } from './routes/app.papers.$paperId'
 
@@ -78,6 +79,11 @@ const AppInfographicRoute = AppInfographicRouteImport.update({
   path: '/infographic',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFiguresRoute = AppFiguresRouteImport.update({
+  id: '/figures',
+  path: '/figures',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppChatRoute = AppChatRouteImport.update({
   id: '/chat',
   path: '/chat',
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/app/chat': typeof AppChatRoute
+  '/app/figures': typeof AppFiguresRoute
   '/app/infographic': typeof AppInfographicRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/app/chat': typeof AppChatRoute
+  '/app/figures': typeof AppFiguresRoute
   '/app/infographic': typeof AppInfographicRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/app/chat': typeof AppChatRoute
+  '/app/figures': typeof AppFiguresRoute
   '/app/infographic': typeof AppInfographicRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/app/chat'
+    | '/app/figures'
     | '/app/infographic'
     | '/app/papers'
     | '/app/presentations'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/app/chat'
+    | '/app/figures'
     | '/app/infographic'
     | '/app/papers'
     | '/app/presentations'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/app/chat'
+    | '/app/figures'
     | '/app/infographic'
     | '/app/papers'
     | '/app/presentations'
@@ -268,6 +280,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppInfographicRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/figures': {
+      id: '/app/figures'
+      path: '/figures'
+      fullPath: '/app/figures'
+      preLoaderRoute: typeof AppFiguresRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/chat': {
       id: '/app/chat'
       path: '/chat'
@@ -299,6 +318,7 @@ const AppPapersRouteWithChildren = AppPapersRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppChatRoute: typeof AppChatRoute
+  AppFiguresRoute: typeof AppFiguresRoute
   AppInfographicRoute: typeof AppInfographicRoute
   AppPapersRoute: typeof AppPapersRouteWithChildren
   AppPresentationsRoute: typeof AppPresentationsRoute
@@ -309,6 +329,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppChatRoute: AppChatRoute,
+  AppFiguresRoute: AppFiguresRoute,
   AppInfographicRoute: AppInfographicRoute,
   AppPapersRoute: AppPapersRouteWithChildren,
   AppPresentationsRoute: AppPresentationsRoute,

@@ -19,7 +19,6 @@ import { Route as AppVisualsRouteImport } from './routes/app.visuals'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppPresentationsRouteImport } from './routes/app.presentations'
 import { Route as AppPapersRouteImport } from './routes/app.papers'
-import { Route as AppCitationsRouteImport } from './routes/app.citations'
 import { Route as AppChatRouteImport } from './routes/app.chat'
 import { Route as AppPapersPaperIdRouteImport } from './routes/app.papers.$paperId'
 
@@ -73,11 +72,6 @@ const AppPapersRoute = AppPapersRouteImport.update({
   path: '/papers',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCitationsRoute = AppCitationsRouteImport.update({
-  id: '/citations',
-  path: '/citations',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppChatRoute = AppChatRouteImport.update({
   id: '/chat',
   path: '/chat',
@@ -96,7 +90,6 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/app/chat': typeof AppChatRoute
-  '/app/citations': typeof AppCitationsRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
@@ -110,7 +103,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/app/chat': typeof AppChatRoute
-  '/app/citations': typeof AppCitationsRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
@@ -126,7 +118,6 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/app/chat': typeof AppChatRoute
-  '/app/citations': typeof AppCitationsRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
@@ -143,7 +134,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/app/chat'
-    | '/app/citations'
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
@@ -157,7 +147,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/app/chat'
-    | '/app/citations'
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
@@ -172,7 +161,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/app/chat'
-    | '/app/citations'
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
@@ -261,13 +249,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPapersRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/citations': {
-      id: '/app/citations'
-      path: '/citations'
-      fullPath: '/app/citations'
-      preLoaderRoute: typeof AppCitationsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/chat': {
       id: '/app/chat'
       path: '/chat'
@@ -299,7 +280,6 @@ const AppPapersRouteWithChildren = AppPapersRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppChatRoute: typeof AppChatRoute
-  AppCitationsRoute: typeof AppCitationsRoute
   AppPapersRoute: typeof AppPapersRouteWithChildren
   AppPresentationsRoute: typeof AppPresentationsRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -309,7 +289,6 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppChatRoute: AppChatRoute,
-  AppCitationsRoute: AppCitationsRoute,
   AppPapersRoute: AppPapersRouteWithChildren,
   AppPresentationsRoute: AppPresentationsRoute,
   AppSettingsRoute: AppSettingsRoute,

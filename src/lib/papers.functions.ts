@@ -149,11 +149,10 @@ export const getDashboardStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const sb = context.supabase;
-    const [papers, visuals, flashcards, citations] = await Promise.all([
+    const [papers, visuals, presentations] = await Promise.all([
       sb.from("papers").select("id,created_at,status", { count: "exact" }),
       sb.from("visuals").select("id,type,created_at", { count: "exact" }),
-      sb.from("flashcards").select("id,created_at", { count: "exact" }),
-      sb.from("citations").select("id,created_at", { count: "exact" }),
+      sb.from("presentations").select("id,created_at", { count: "exact" }),
     ]);
     const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const today = new Date();
@@ -165,7 +164,7 @@ export const getDashboardStats = createServerFn({ method: "GET" })
       const d = p.created_at?.slice(0, 10);
       const slot = week.find((w) => w.date === d); if (slot) slot.papers++;
     });
-    const insightsRaw = [...(visuals.data ?? []), ...(flashcards.data ?? []), ...(citations.data ?? [])];
+    const insightsRaw = [...(visuals.data ?? []), ...(presentations.data ?? [])];
     insightsRaw.forEach((r: any) => {
       const d = r.created_at?.slice(0, 10);
       const slot = week.find((w) => w.date === d); if (slot) slot.insights++;
@@ -176,10 +175,23 @@ export const getDashboardStats = createServerFn({ method: "GET" })
       counts: {
         papers: papers.count ?? 0,
         visuals: visuals.count ?? 0,
-        flashcards: flashcards.count ?? 0,
-        citations: citations.count ?? 0,
+        presentations: presentations.count ?? 0,
       },
       week,
       visualBreakdown: Object.entries(visualCounts).map(([name, value]) => ({ name, value })),
     };
+  });
+
+export const getLatestPaper = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("papers")
+      .select("id,title,status,authors,year,created_at")
+      .eq("status", "processed")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return data ?? null;
   });

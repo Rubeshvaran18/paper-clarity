@@ -79,9 +79,9 @@ export const listFlashcards = createServerFn({ method: "GET" })
 // ============ VISUALS ============
 export const generateVisual = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { paperId: string; type: "flowchart" | "mindmap" | "architecture" | "timeline" | "comparison" }) => z.object({
+  .inputValidator((d: { paperId: string; type: "flowchart" | "architecture" | "timeline" | "comparison" | "mindmap" }) => z.object({
     paperId: z.string().uuid(),
-    type: z.enum(["flowchart", "mindmap", "architecture", "timeline", "comparison"]),
+    type: z.enum(["flowchart", "architecture", "timeline", "comparison", "mindmap"]),
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -131,6 +131,81 @@ export const deleteVisual = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await context.supabase.from("visuals").delete().eq("id", data.id);
+    return { ok: true };
+  });
+
+// ============ AI IMAGE VISUALS ============
+const STYLE_PROMPTS: Record<string, string> = {
+  realistic: "photorealistic, high detail, natural lighting, publication quality",
+  vector: "flat vector illustration, clean lines, minimal color palette, editorial style",
+  "3d": "3D rendered, soft studio lighting, subtle shadows, isometric where relevant",
+  handdrawn: "hand-drawn scientific sketch, ink and light watercolor, textbook style",
+  infographic: "modern infographic, labeled callouts, bold sans-serif typography, flat colors",
+};
+
+export const generateVisualImage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { paperId?: string; prompt: string; style?: string; category?: string; title?: string }) => z.object({
+    paperId: z.string().uuid().optional(),
+    prompt: z.string().min(3).max(1000),
+    style: z.string().max(40).optional(),
+    category: z.string().max(40).optional(),
+    title: z.string().max(200).optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { generateAIImage } = await import("./ai-image.server");
+    const style = data.style ?? "realistic";
+    const styleHint = STYLE_PROMPTS[style] ?? STYLE_PROMPTS.realistic;
+    let paperContext = "";
+    if (data.paperId) {
+      const { data: p } = await supabase.from("papers").select("title,summary,keywords").eq("id", data.paperId).maybeSingle();
+      if (p) paperContext = ` Related to research paper "${p.title}"${p.keywords?.length ? ` (${p.keywords.slice(0, 5).join(", ")})` : ""}.`;
+    }
+    const fullPrompt = `Scientifically accurate ${data.category ?? "illustration"}: ${data.prompt}.${paperContext} Style: ${styleHint}. Include clear labels where appropriate. White background, high resolution, no watermarks.`;
+    const dataUrl = await generateAIImage(fullPrompt);
+    const { data: saved, error } = await supabase.from("visuals").insert({
+      paper_id: data.paperId ?? null,
+      user_id: userId,
+      type: data.category ?? "illustration",
+      title: data.title ?? data.prompt.slice(0, 80),
+      content: { kind: "image", dataUrl, prompt: data.prompt, style, category: data.category ?? "illustration" },
+    }).select("id,type,title,content,paper_id,created_at").single();
+    if (error) throw new Error(error.message);
+    return saved;
+  });
+
+export const regenerateVisualImage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string; prompt?: string; style?: string }) => z.object({
+    id: z.string().uuid(),
+    prompt: z.string().min(3).max(1000).optional(),
+    style: z.string().max(40).optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: v } = await supabase.from("visuals").select("*").eq("id", data.id).maybeSingle();
+    if (!v) throw new Error("Visual not found");
+    const { generateAIImage } = await import("./ai-image.server");
+    const prompt = data.prompt ?? v.content?.prompt ?? v.title;
+    const style = data.style ?? v.content?.style ?? "realistic";
+    const styleHint = STYLE_PROMPTS[style] ?? STYLE_PROMPTS.realistic;
+    const fullPrompt = `Scientifically accurate illustration: ${prompt}. Style: ${styleHint}. Clear labels, white background, high resolution.`;
+    const dataUrl = await generateAIImage(fullPrompt);
+    const { data: saved, error } = await supabase.from("visuals").update({
+      content: { ...v.content, kind: "image", dataUrl, prompt, style },
+    }).eq("id", data.id).select("id,type,title,content,paper_id,created_at").single();
+    if (error) throw new Error(error.message);
+    return saved;
+  });
+
+export const toggleVisualFavorite = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string; favorite: boolean }) => z.object({ id: z.string().uuid(), favorite: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: v } = await context.supabase.from("visuals").select("content").eq("id", data.id).maybeSingle();
+    if (!v) throw new Error("Not found");
+    await context.supabase.from("visuals").update({ content: { ...v.content, favorite: data.favorite } }).eq("id", data.id);
     return { ok: true };
   });
 

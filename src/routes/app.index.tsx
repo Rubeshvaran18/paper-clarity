@@ -42,7 +42,7 @@ function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Welcome back, {firstName} 👋</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Upload a paper to get instant summaries, visuals, and flashcards.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Upload a paper to get instant summaries, visuals, and citations.</p>
         </div>
         <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground shadow-card">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> All systems operational

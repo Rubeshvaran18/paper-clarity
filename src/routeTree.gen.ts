@@ -16,6 +16,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppVisualsRouteImport } from './routes/app.visuals'
+import { Route as AppThesisRouteImport } from './routes/app.thesis'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppPresentationsRouteImport } from './routes/app.presentations'
 import { Route as AppPapersRouteImport } from './routes/app.papers'
@@ -57,6 +58,11 @@ const AppVisualsRoute = AppVisualsRouteImport.update({
   path: '/visuals',
   getParentRoute: () => AppRoute,
 } as any)
+const AppThesisRoute = AppThesisRouteImport.update({
+  id: '/thesis',
+  path: '/thesis',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/thesis': typeof AppThesisRoute
   '/app/visuals': typeof AppVisualsRoute
   '/app/': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/thesis': typeof AppThesisRoute
   '/app/visuals': typeof AppVisualsRoute
   '/app': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/thesis': typeof AppThesisRoute
   '/app/visuals': typeof AppVisualsRoute
   '/app/': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
+    | '/app/thesis'
     | '/app/visuals'
     | '/app/'
     | '/app/papers/$paperId'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
+    | '/app/thesis'
     | '/app/visuals'
     | '/app'
     | '/app/papers/$paperId'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
+    | '/app/thesis'
     | '/app/visuals'
     | '/app/'
     | '/app/papers/$paperId'
@@ -228,6 +240,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppVisualsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/thesis': {
+      id: '/app/thesis'
+      path: '/thesis'
+      fullPath: '/app/thesis'
+      preLoaderRoute: typeof AppThesisRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/settings': {
       id: '/app/settings'
       path: '/settings'
@@ -283,6 +302,7 @@ interface AppRouteChildren {
   AppPapersRoute: typeof AppPapersRouteWithChildren
   AppPresentationsRoute: typeof AppPresentationsRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppThesisRoute: typeof AppThesisRoute
   AppVisualsRoute: typeof AppVisualsRoute
   AppIndexRoute: typeof AppIndexRoute
 }
@@ -292,6 +312,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPapersRoute: AppPapersRouteWithChildren,
   AppPresentationsRoute: AppPresentationsRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppThesisRoute: AppThesisRoute,
   AppVisualsRoute: AppVisualsRoute,
   AppIndexRoute: AppIndexRoute,
 }

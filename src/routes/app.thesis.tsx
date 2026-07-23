@@ -283,7 +283,8 @@ function downloadMd(md: string, name: string) {
 }
 
 async function downloadDocx(md: string, name: string) {
-  const { Document, Packer, Paragraph, HeadingLevel, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType } = await import("docx");
+  const docxMod = await import("docx");
+  const { Document, Packer, Paragraph, HeadingLevel, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType } = docxMod;
   const children: any[] = [];
   const lines = md.split(/\r?\n/);
   let i = 0;
@@ -322,7 +323,7 @@ async function downloadDocx(md: string, name: string) {
     else if (li) children.push(new Paragraph({ text: li[1], bullet: { level: 0 } }));
     else if (oli) children.push(new Paragraph({ text: oli[1], numbering: { reference: "num", level: 0 } as any }));
     else if (line.trim() === "") children.push(new Paragraph({ text: "" }));
-    else children.push(new Paragraph({ children: inlineRuns(line) }));
+    else children.push(new Paragraph({ children: inlineRuns(line, TextRun) }));
     i++;
   }
   const doc = new Document({ sections: [{ children }] });
@@ -330,12 +331,10 @@ async function downloadDocx(md: string, name: string) {
   downloadBlob(blob, name);
 }
 
-function inlineRuns(line: string) {
+function inlineRuns(line: string, TextRun: any) {
   const parts: any[] = [];
   const rx = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
   let last = 0; let m: RegExpExecArray | null;
-  // lazy require to keep top-level bundle sane
-  const { TextRun } = require("docx");
   while ((m = rx.exec(line))) {
     if (m.index > last) parts.push(new TextRun(line.slice(last, m.index)));
     const tok = m[0];

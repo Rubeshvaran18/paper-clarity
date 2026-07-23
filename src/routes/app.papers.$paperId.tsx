@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText, MessageSquare, Share2, Sparkles, Loader2, Trash2, Play, GitBranch } from "lucide-react";
+import { ArrowLeft, FileText, MessageSquare, Share2, Sparkles, Loader2, Trash2, Play } from "lucide-react";
 import { useState } from "react";
 import { SlideViewer } from "@/components/app/SlideViewer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,7 +11,7 @@ import ReactMarkdown from "react-markdown";
 import { getPaper, deletePaper } from "@/lib/papers.functions";
 import {
   listVisuals, generateVisual,
-  listCitations, extractCitations, listPresentations, generatePresentation, deleteVisual,
+  listPresentations, generatePresentation, deleteVisual,
 } from "@/lib/generation.functions";
 import { Mermaid } from "@/components/app/Mermaid";
 import { useNavigate } from "@tanstack/react-router";
@@ -89,7 +89,6 @@ function PaperDetail() {
         <TabsList className="rounded-xl bg-card p-1 shadow-card overflow-x-auto">
           <TabsTrigger value="summary" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Summary</TabsTrigger>
           <TabsTrigger value="visuals" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Visuals</TabsTrigger>
-          <TabsTrigger value="citations" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Citations</TabsTrigger>
           <TabsTrigger value="slides" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Slides</TabsTrigger>
         </TabsList>
 
@@ -131,7 +130,7 @@ function PaperDetail() {
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <Link to="/app/chat" search={{ paperId } as any} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><MessageSquare className="h-3.5 w-3.5 text-primary" /> Ask AI</Link>
                   <Link to="/app/visuals" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><FileText className="h-3.5 w-3.5 text-primary" /> Diagrams</Link>
-                  <Link to="/app/citations" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><GitBranch className="h-3.5 w-3.5 text-primary" /> Citations</Link>
+                  <Link to="/app/presentations" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><Play className="h-3.5 w-3.5 text-primary" /> Slides</Link>
                 </div>
               </div>
             </div>
@@ -139,7 +138,6 @@ function PaperDetail() {
         </TabsContent>
 
         <TabsContent value="visuals" className="mt-6"><PaperVisualsTab paperId={paperId} ready={!processing} /></TabsContent>
-        <TabsContent value="citations" className="mt-6"><PaperCitationsTab paperId={paperId} ready={!processing} /></TabsContent>
         <TabsContent value="slides" className="mt-6"><PaperSlidesTab paperId={paperId} ready={!processing} /></TabsContent>
       </Tabs>
     </div>

@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard, FileText, MessageSquare, Images,
-  Presentation, GitBranch, Settings, Sparkles, Plus,
+  Presentation, Settings, Sparkles, Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -11,7 +11,6 @@ const nav: { to: string; label: string; icon: any; exact?: boolean }[] = [
   { to: "/app/chat", label: "AI Chat", icon: MessageSquare },
   { to: "/app/visuals", label: "Visual Library", icon: Images },
   { to: "/app/presentations", label: "Presentations", icon: Presentation },
-  { to: "/app/citations", label: "Citation Graph", icon: GitBranch },
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
 

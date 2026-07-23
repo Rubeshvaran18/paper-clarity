@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText, MessageSquare, Share2, Sparkles, Loader2, Trash2, Play, GitBranch } from "lucide-react";
+import { ArrowLeft, FileText, MessageSquare, Share2, Sparkles, Loader2, Trash2, Play } from "lucide-react";
 import { useState } from "react";
 import { SlideViewer } from "@/components/app/SlideViewer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,7 +11,7 @@ import ReactMarkdown from "react-markdown";
 import { getPaper, deletePaper } from "@/lib/papers.functions";
 import {
   listVisuals, generateVisual,
-  listCitations, extractCitations, listPresentations, generatePresentation, deleteVisual,
+  listPresentations, generatePresentation, deleteVisual,
 } from "@/lib/generation.functions";
 import { Mermaid } from "@/components/app/Mermaid";
 import { useNavigate } from "@tanstack/react-router";
@@ -89,7 +89,6 @@ function PaperDetail() {
         <TabsList className="rounded-xl bg-card p-1 shadow-card overflow-x-auto">
           <TabsTrigger value="summary" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Summary</TabsTrigger>
           <TabsTrigger value="visuals" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Visuals</TabsTrigger>
-          <TabsTrigger value="citations" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Citations</TabsTrigger>
           <TabsTrigger value="slides" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Slides</TabsTrigger>
         </TabsList>
 
@@ -131,7 +130,7 @@ function PaperDetail() {
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <Link to="/app/chat" search={{ paperId } as any} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><MessageSquare className="h-3.5 w-3.5 text-primary" /> Ask AI</Link>
                   <Link to="/app/visuals" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><FileText className="h-3.5 w-3.5 text-primary" /> Diagrams</Link>
-                  <Link to="/app/citations" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><GitBranch className="h-3.5 w-3.5 text-primary" /> Citations</Link>
+                  <Link to="/app/presentations" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><Play className="h-3.5 w-3.5 text-primary" /> Slides</Link>
                 </div>
               </div>
             </div>
@@ -139,7 +138,6 @@ function PaperDetail() {
         </TabsContent>
 
         <TabsContent value="visuals" className="mt-6"><PaperVisualsTab paperId={paperId} ready={!processing} /></TabsContent>
-        <TabsContent value="citations" className="mt-6"><PaperCitationsTab paperId={paperId} ready={!processing} /></TabsContent>
         <TabsContent value="slides" className="mt-6"><PaperSlidesTab paperId={paperId} ready={!processing} /></TabsContent>
       </Tabs>
     </div>
@@ -203,40 +201,6 @@ function PaperVisualsTab({ paperId, ready }: { paperId: string; ready: boolean }
               <div className="rounded-xl bg-background p-3"><Mermaid chart={v.content?.mermaid ?? ""} id={v.id} /></div>
             </div>
           ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function PaperCitationsTab({ paperId, ready }: { paperId: string; ready: boolean }) {
-  const qc = useQueryClient();
-  const list = useServerFn(listCitations);
-  const ext = useServerFn(extractCitations);
-  const q = useQuery({ queryKey: ["citations", paperId], queryFn: () => list({ data: { paperId } }) });
-  const m = useMutation({
-    mutationFn: () => ext({ data: { paperId } }),
-    onSuccess: () => { toast.success("Citations extracted"); qc.invalidateQueries({ queryKey: ["citations", paperId] }); qc.invalidateQueries({ queryKey: ["dashboard"] }); },
-    onError: (e: any) => toast.error(e?.message ?? "Failed"),
-  });
-  return (
-    <div className="space-y-4">
-      <Button disabled={!ready || m.isPending} onClick={() => m.mutate()} className="rounded-full bg-gradient-primary">
-        {m.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />} Extract citations
-      </Button>
-      {q.isLoading ? <div className="h-32 animate-pulse rounded-2xl bg-muted" /> : (q.data?.length ?? 0) === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center text-sm text-muted-foreground">No citations extracted yet.</div>
-      ) : (
-        <div className="rounded-2xl border border-border bg-card shadow-card">
-          <ul className="divide-y divide-border">
-            {(q.data ?? []).map((c: any) => (
-              <li key={c.id} className="p-4">
-                <div className="text-sm font-medium">{c.cited_title}</div>
-                <div className="mt-0.5 text-xs text-muted-foreground">{c.cited_authors ?? "—"}{c.year ? ` · ${c.year}` : ""}</div>
-                {c.relation && <div className="mt-1.5 text-xs text-muted-foreground italic">{c.relation}</div>}
-              </li>
-            ))}
-          </ul>
         </div>
       )}
     </div>

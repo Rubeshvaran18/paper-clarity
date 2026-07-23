@@ -1,4 +1,4 @@
-import { Layers, GitBranch, Sparkles } from "lucide-react";
+import { Layers, Presentation, Sparkles } from "lucide-react";
 
 export function Showcase() {
   return (
@@ -35,35 +35,33 @@ export function Showcase() {
             </div>
           </div>
 
-          {/* Card 2 - citation graph */}
+          {/* Card 2 - presentation preview */}
           <div className="group relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-primary/5 via-card to-card p-6 shadow-card transition hover:shadow-elegant">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <GitBranch className="h-3.5 w-3.5 text-primary" /> Citation graph
+              <Presentation className="h-3.5 w-3.5 text-primary" /> Auto slides
             </div>
-            <div className="relative mt-4 h-44">
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-gradient-primary px-3 py-1.5 text-xs font-medium text-white shadow-glow">
-                This paper
+            <div className="relative mt-4 space-y-2">
+              <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/10 to-transparent p-3">
+                <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Slide 1</div>
+                <div className="mt-1 text-xs font-semibold">Attention Is All You Need</div>
+                <div className="mt-1 text-[10px] text-muted-foreground">Vaswani et al., 2017</div>
               </div>
-              {[
-                { l: "Vaswani 2017", x: "10%", y: "10%" },
-                { l: "Bahdanau 2015", x: "80%", y: "15%" },
-                { l: "LeCun 1998", x: "5%", y: "75%" },
-                { l: "Hinton 2012", x: "85%", y: "75%" },
-              ].map((n) => (
-                <div
-                  key={n.l}
-                  className="absolute rounded-md border border-primary/30 bg-card px-2 py-1 text-[10px] font-medium shadow-sm animate-float"
-                  style={{ left: n.x, top: n.y, animationDelay: `${Math.random()}s` }}
-                >
-                  {n.l}
+              <div className="rounded-lg border border-border bg-card p-3">
+                <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Slide 2 · Methodology</div>
+                <div className="mt-1.5 space-y-1">
+                  <div className="h-1.5 w-4/5 rounded-full bg-muted" />
+                  <div className="h-1.5 w-3/5 rounded-full bg-muted" />
+                  <div className="h-1.5 w-2/3 rounded-full bg-muted" />
                 </div>
-              ))}
-              <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <line x1="50" y1="50" x2="15" y2="15" stroke="currentColor" strokeWidth="0.3" className="text-primary/40" />
-                <line x1="50" y1="50" x2="85" y2="20" stroke="currentColor" strokeWidth="0.3" className="text-primary/40" />
-                <line x1="50" y1="50" x2="12" y2="78" stroke="currentColor" strokeWidth="0.3" className="text-primary/40" />
-                <line x1="50" y1="50" x2="88" y2="78" stroke="currentColor" strokeWidth="0.3" className="text-primary/40" />
-              </svg>
+              </div>
+              <div className="rounded-lg border border-border bg-card p-3">
+                <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Slide 3 · Results</div>
+                <div className="mt-1.5 flex items-end gap-1">
+                  {[40, 65, 80, 55, 90].map((h, i) => (
+                    <div key={i} className="w-2 rounded-t bg-gradient-primary" style={{ height: `${h * 0.35}px` }} />
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 

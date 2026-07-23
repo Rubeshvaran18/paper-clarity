@@ -5,7 +5,7 @@ import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid,
   PieChart, Pie, Cell,
 } from "recharts";
-import { ArrowUpRight, Brain, FileText, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowUpRight, FileText, Presentation, Sparkles, TrendingUp } from "lucide-react";
 import { UploadZone } from "@/components/app/UploadZone";
 import { PaperCard } from "@/components/app/PaperCard";
 import { getDashboardStats, listPapers } from "@/lib/papers.functions";
@@ -24,14 +24,14 @@ function Dashboard() {
   const statsQ = useQuery({ queryKey: ["dashboard"], queryFn: () => getStats(), enabled: !!user });
   const papersQ = useQuery({ queryKey: ["papers"], queryFn: () => listAll(), enabled: !!user });
 
-  const counts = statsQ.data?.counts ?? { papers: 0, visuals: 0, flashcards: 0, citations: 0 };
+  const counts = statsQ.data?.counts ?? { papers: 0, visuals: 0, presentations: 0 };
   const week = statsQ.data?.week ?? [];
   const breakdown = (statsQ.data?.visualBreakdown ?? []).map((b, i) => ({ ...b, color: PALETTE[i % PALETTE.length] }));
 
   const stats = [
     { label: "Papers analyzed", value: counts.papers, icon: FileText },
     { label: "Visuals generated", value: counts.visuals, icon: Sparkles },
-    { label: "Citations mapped", value: counts.citations, icon: Brain },
+    { label: "Presentations", value: counts.presentations, icon: Presentation },
   ];
 
   const firstName = (user?.user_metadata?.name as string | undefined)?.split(" ")[0]

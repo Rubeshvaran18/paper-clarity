@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, FileText, Sparkles, Upload, Zap } from "lucide-react";
+import { FileText, Sparkles, Upload, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function Hero() {
@@ -30,11 +30,6 @@ export function Hero() {
           <Button asChild size="lg" className="rounded-full bg-gradient-primary text-base shadow-elegant hover:opacity-95">
             <Link to="/app">
               <Upload className="mr-2 h-4 w-4" /> Upload paper
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="lg" className="rounded-full text-base">
-            <Link to="/app/papers">
-              See live demo <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
         </div>
@@ -115,14 +110,6 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-wrap items-center justify-center gap-x-10 gap-y-2 text-xs uppercase tracking-wider text-muted-foreground">
-          <span>Trusted at</span>
-          <span className="font-medium text-foreground/70">MIT</span>
-          <span className="font-medium text-foreground/70">Stanford</span>
-          <span className="font-medium text-foreground/70">DeepMind</span>
-          <span className="font-medium text-foreground/70">Cambridge</span>
-          <span className="font-medium text-foreground/70">ETH Zürich</span>
-        </div>
       </div>
     </section>
   );

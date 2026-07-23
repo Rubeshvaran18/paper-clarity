@@ -1,11 +1,9 @@
-import { Brain, FileText, GitBranch, MessageSquare, Network, Sparkles, Zap, BookOpen } from "lucide-react";
+import { Brain, FileText, GitBranch, MessageSquare, Network, Sparkles, Zap } from "lucide-react";
 
 const features = [
   { icon: Sparkles, title: "AI Summaries", desc: "Abstract, methodology, results and conclusions — distilled in plain English." },
   { icon: GitBranch, title: "Auto Diagrams", desc: "Flowcharts, architecture diagrams and process maps generated automatically." },
-  { icon: Network, title: "Mind Maps", desc: "Visual concept maps that connect ideas across your library." },
   { icon: MessageSquare, title: "Chat with paper", desc: "Ask anything. Get streaming, citation-aware answers in seconds." },
-  { icon: BookOpen, title: "Flashcards & quizzes", desc: "Turn complex papers into spaced-repetition study material instantly." },
   { icon: Network, title: "Citation Graph", desc: "Explore the network of authors, references and influence around any paper." },
   { icon: Brain, title: "Beginner mode", desc: "Re-explain any section at the level of a curious 12-year-old." },
   { icon: FileText, title: "PPT export", desc: "Generate ready-to-present slide decks from any paper in one click." },

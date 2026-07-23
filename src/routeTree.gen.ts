@@ -15,11 +15,12 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
-import { Route as AppVisualsRouteImport } from './routes/app.visuals'
 import { Route as AppThesisRouteImport } from './routes/app.thesis'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppPresentationsRouteImport } from './routes/app.presentations'
 import { Route as AppPapersRouteImport } from './routes/app.papers'
+import { Route as AppInfographicRouteImport } from './routes/app.infographic'
+import { Route as AppFiguresRouteImport } from './routes/app.figures'
 import { Route as AppChatRouteImport } from './routes/app.chat'
 import { Route as AppPapersPaperIdRouteImport } from './routes/app.papers.$paperId'
 
@@ -53,11 +54,6 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppVisualsRoute = AppVisualsRouteImport.update({
-  id: '/visuals',
-  path: '/visuals',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppThesisRoute = AppThesisRouteImport.update({
   id: '/thesis',
   path: '/thesis',
@@ -78,6 +74,16 @@ const AppPapersRoute = AppPapersRouteImport.update({
   path: '/papers',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInfographicRoute = AppInfographicRouteImport.update({
+  id: '/infographic',
+  path: '/infographic',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFiguresRoute = AppFiguresRouteImport.update({
+  id: '/figures',
+  path: '/figures',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppChatRoute = AppChatRouteImport.update({
   id: '/chat',
   path: '/chat',
@@ -96,11 +102,12 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/app/chat': typeof AppChatRoute
+  '/app/figures': typeof AppFiguresRoute
+  '/app/infographic': typeof AppInfographicRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/thesis': typeof AppThesisRoute
-  '/app/visuals': typeof AppVisualsRoute
   '/app/': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
@@ -110,11 +117,12 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/app/chat': typeof AppChatRoute
+  '/app/figures': typeof AppFiguresRoute
+  '/app/infographic': typeof AppInfographicRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/thesis': typeof AppThesisRoute
-  '/app/visuals': typeof AppVisualsRoute
   '/app': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
@@ -126,11 +134,12 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/app/chat': typeof AppChatRoute
+  '/app/figures': typeof AppFiguresRoute
+  '/app/infographic': typeof AppInfographicRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/thesis': typeof AppThesisRoute
-  '/app/visuals': typeof AppVisualsRoute
   '/app/': typeof AppIndexRoute
   '/app/papers/$paperId': typeof AppPapersPaperIdRoute
 }
@@ -143,11 +152,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/app/chat'
+    | '/app/figures'
+    | '/app/infographic'
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
     | '/app/thesis'
-    | '/app/visuals'
     | '/app/'
     | '/app/papers/$paperId'
   fileRoutesByTo: FileRoutesByTo
@@ -157,11 +167,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/app/chat'
+    | '/app/figures'
+    | '/app/infographic'
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
     | '/app/thesis'
-    | '/app/visuals'
     | '/app'
     | '/app/papers/$paperId'
   id:
@@ -172,11 +183,12 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/app/chat'
+    | '/app/figures'
+    | '/app/infographic'
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
     | '/app/thesis'
-    | '/app/visuals'
     | '/app/'
     | '/app/papers/$paperId'
   fileRoutesById: FileRoutesById
@@ -233,13 +245,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/visuals': {
-      id: '/app/visuals'
-      path: '/visuals'
-      fullPath: '/app/visuals'
-      preLoaderRoute: typeof AppVisualsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/thesis': {
       id: '/app/thesis'
       path: '/thesis'
@@ -266,6 +271,20 @@ declare module '@tanstack/react-router' {
       path: '/papers'
       fullPath: '/app/papers'
       preLoaderRoute: typeof AppPapersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/infographic': {
+      id: '/app/infographic'
+      path: '/infographic'
+      fullPath: '/app/infographic'
+      preLoaderRoute: typeof AppInfographicRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/figures': {
+      id: '/app/figures'
+      path: '/figures'
+      fullPath: '/app/figures'
+      preLoaderRoute: typeof AppFiguresRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/chat': {
@@ -299,21 +318,23 @@ const AppPapersRouteWithChildren = AppPapersRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppChatRoute: typeof AppChatRoute
+  AppFiguresRoute: typeof AppFiguresRoute
+  AppInfographicRoute: typeof AppInfographicRoute
   AppPapersRoute: typeof AppPapersRouteWithChildren
   AppPresentationsRoute: typeof AppPresentationsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppThesisRoute: typeof AppThesisRoute
-  AppVisualsRoute: typeof AppVisualsRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppChatRoute: AppChatRoute,
+  AppFiguresRoute: AppFiguresRoute,
+  AppInfographicRoute: AppInfographicRoute,
   AppPapersRoute: AppPapersRouteWithChildren,
   AppPresentationsRoute: AppPresentationsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppThesisRoute: AppThesisRoute,
-  AppVisualsRoute: AppVisualsRoute,
   AppIndexRoute: AppIndexRoute,
 }
 

@@ -129,7 +129,7 @@ function PaperDetail() {
                 <div className="text-sm font-semibold">Quick actions</div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <Link to="/app/chat" search={{ paperId } as any} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><MessageSquare className="h-3.5 w-3.5 text-primary" /> Ask AI</Link>
-                  <Link to="/app/visuals" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><FileText className="h-3.5 w-3.5 text-primary" /> Diagrams</Link>
+                  <Link to="/app/infographic" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><FileText className="h-3.5 w-3.5 text-primary" /> Infographic</Link>
                   <Link to="/app/presentations" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><Play className="h-3.5 w-3.5 text-primary" /> Slides</Link>
                 </div>
               </div>

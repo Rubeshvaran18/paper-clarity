@@ -4,6 +4,7 @@ import {
   Presentation, Settings, Sparkles, Plus, GraduationCap, ScanSearch,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 const nav: { to: string; label: string; icon: any; exact?: boolean }[] = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -16,11 +17,11 @@ const nav: { to: string; label: string; icon: any; exact?: boolean }[] = [
   { to: "/app/settings", label: "Settings", icon: Settings },
 ];
 
-export function AppSidebar() {
+function SidebarInner({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isActive = (to: string, exact?: boolean) => (exact ? pathname === to : pathname === to || pathname.startsWith(to + "/"));
   return (
-    <aside className="hidden w-64 shrink-0 border-r border-sidebar-border bg-sidebar md:flex md:flex-col">
+    <div className="flex h-full w-full flex-col bg-sidebar">
       <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-5">
         <div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-primary shadow-glow">
           <Sparkles className="h-4 w-4 text-white" />
@@ -33,7 +34,7 @@ export function AppSidebar() {
 
       <div className="p-3">
         <Button asChild size="sm" className="w-full justify-start rounded-xl bg-gradient-primary shadow-elegant hover:opacity-95">
-          <Link to="/app">
+          <Link to="/app" onClick={onNavigate}>
             <Plus className="mr-2 h-4 w-4" /> New paper
           </Link>
         </Button>
@@ -46,6 +47,7 @@ export function AppSidebar() {
             <Link
               key={n.to}
               to={n.to as any}
+              onClick={onNavigate}
               className={`group flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all ${
                 active
                   ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
@@ -70,6 +72,21 @@ export function AppSidebar() {
           <button className="font-medium text-primary hover:underline">Upgrade</button>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+}
+
+export function AppSidebar({ mobileOpen, onMobileOpenChange }: { mobileOpen?: boolean; onMobileOpenChange?: (open: boolean) => void }) {
+  return (
+    <>
+      <aside className="hidden w-64 shrink-0 border-r border-sidebar-border bg-sidebar md:flex md:flex-col">
+        <SidebarInner />
+      </aside>
+      <Sheet open={!!mobileOpen} onOpenChange={(o) => onMobileOpenChange?.(o)}>
+        <SheetContent side="left" className="w-72 p-0 md:hidden">
+          <SidebarInner onNavigate={() => onMobileOpenChange?.(false)} />
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }

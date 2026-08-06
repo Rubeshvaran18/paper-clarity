@@ -5,10 +5,13 @@ import { Topbar } from "@/components/app/Topbar";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/app")({
+  ssr: false,
   beforeLoad: async ({ location }) => {
     if (typeof window === "undefined") return;
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) {
+    // Ensure the session is fully restored before any child loader/query fires,
+    // otherwise server functions are called without a bearer token (401).
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) {
       throw redirect({ to: "/login", search: { redirect: location.href } as any });
     }
   },

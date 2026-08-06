@@ -173,7 +173,7 @@ function InfographicPage() {
             <img src={dataUrl} alt={info.title} className="mx-auto max-h-[75vh] w-auto max-w-full rounded-lg" />
           </button>
         </div>
-      ) : (!busy && paperId && (
+      ) : (!busy && paperId && !genM.isError && (
         <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center">
           <ImageIcon className="mx-auto h-8 w-8 text-muted-foreground" />
           <div className="mt-3 text-sm text-muted-foreground">No infographic yet.</div>

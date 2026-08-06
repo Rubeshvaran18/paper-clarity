@@ -146,7 +146,7 @@ export const generateThesisDoc = createServerFn({ method: "POST" })
     const markdown = await callAIText([
       { role: "system", content: baseSystem },
       { role: "user", content: userPrompt },
-    ], "google/gemini-2.5-pro");
+    ], "google/gemini-2.5-flash");
 
     const finalMd = markdown.trim();
     // Persist full-document generations so they survive navigation.

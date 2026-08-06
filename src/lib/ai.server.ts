@@ -49,19 +49,56 @@ function cleanSchema(schema: any): any {
   return out;
 }
 
-export async function geminiRequest(model: string, body: any) {
-  const res = await fetch(`${BASE}/${normalizeModel(model)}:generateContent`, {
+// Models to try in order when the primary one is rate limited.
+const FALLBACKS: Record<string, string[]> = {
+  "gemini-3.1-pro-preview": ["gemini-3.6-flash", "gemini-3.5-flash-lite"],
+  "gemini-3.6-flash": ["gemini-3.5-flash-lite"],
+};
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function rawGeminiRequest(model: string, body: any) {
+  const res = await fetch(`${BASE}/${model}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": getKey(), "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!res.ok) {
     const text = await res.text();
-    if (res.status === 429) throw new Error("Gemini rate limit reached. Please try again shortly.");
-    if (res.status === 403 || res.status === 401) throw new Error("Gemini API key is invalid or lacks access.");
-    throw new Error(`Gemini error ${res.status}: ${text.slice(0, 200)}`);
+    const err: any = new Error(`Gemini error ${res.status}: ${text.slice(0, 200)}`);
+    err.status = res.status;
+    throw err;
   }
   return res.json();
+}
+
+export async function geminiRequest(model: string, body: any) {
+  const primary = normalizeModel(model);
+  const candidates = [primary, ...(FALLBACKS[primary] ?? [])];
+  let lastStatus = 0;
+
+  for (const candidate of candidates) {
+    // Retry the same model a couple of times before falling back.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await rawGeminiRequest(candidate, body);
+      } catch (e: any) {
+        lastStatus = e?.status ?? 0;
+        if (lastStatus === 401 || lastStatus === 403) {
+          throw new Error("Gemini API key is invalid or lacks access.");
+        }
+        if (lastStatus === 429 || lastStatus >= 500) {
+          if (attempt < 2) await sleep(1500 * (attempt + 1));
+          continue;
+        }
+        throw e;
+      }
+    }
+  }
+  if (lastStatus === 429) {
+    throw new Error("Gemini quota exhausted on all available models. Please wait a minute and try again, or enable billing on your Google AI account.");
+  }
+  throw new Error(`Gemini request failed (status ${lastStatus}).`);
 }
 
 export async function callAIText(messages: AIMessage[], model?: string): Promise<string> {

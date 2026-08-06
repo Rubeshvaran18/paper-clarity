@@ -1,7 +1,7 @@
 // Direct Google Gemini image generation (no Lovable AI Gateway).
 import { geminiRequest } from "./ai.server";
 
-export async function generateAIImage(prompt: string, model = "gemini-2.5-flash-image"): Promise<string> {
+export async function generateAIImage(prompt: string, model = "gemini-3.1-flash-image"): Promise<string> {
   const data = await geminiRequest(model, {
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     generationConfig: { responseModalities: ["IMAGE"] },

@@ -1,38 +1,66 @@
-const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+// Direct Google Gemini API integration (no Lovable AI Gateway).
+// Requires env var GEMINI_API_KEY (set it in Vercel project settings too).
+const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
 export type AIMessage = { role: "system" | "user" | "assistant"; content: string };
 
-export async function callAI(opts: {
-  messages: AIMessage[];
-  model?: string;
-  tools?: any[];
-  tool_choice?: any;
-  response_format?: any;
-}) {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) throw new Error("LOVABLE_API_KEY missing");
-  const res = await fetch(GATEWAY, {
+const DEFAULT_MODEL = "gemini-2.5-flash";
+
+function normalizeModel(model?: string) {
+  if (!model) return DEFAULT_MODEL;
+  return model.replace(/^google\//, "");
+}
+
+function getKey() {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new Error("GEMINI_API_KEY missing. Add it to your environment variables.");
+  return key;
+}
+
+function toGeminiContents(messages: AIMessage[]) {
+  const systemParts = messages.filter((m) => m.role === "system").map((m) => ({ text: m.content }));
+  const contents = messages
+    .filter((m) => m.role !== "system")
+    .map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
+  return {
+    contents: contents.length ? contents : [{ role: "user", parts: [{ text: " " }] }],
+    ...(systemParts.length ? { systemInstruction: { parts: systemParts } } : {}),
+  };
+}
+
+// Gemini's function-declaration schema dialect rejects some JSON Schema keywords.
+function cleanSchema(schema: any): any {
+  if (Array.isArray(schema)) return schema.map(cleanSchema);
+  if (!schema || typeof schema !== "object") return schema;
+  const out: any = {};
+  for (const [k, v] of Object.entries(schema)) {
+    if (["additionalProperties", "$schema", "default", "examples", "title", "minLength", "maxLength", "minimum", "maximum", "pattern", "format"].includes(k)) continue;
+    out[k] = k === "properties"
+      ? Object.fromEntries(Object.entries(v as any).map(([pk, pv]) => [pk, cleanSchema(pv)]))
+      : cleanSchema(v as any);
+  }
+  return out;
+}
+
+export async function geminiRequest(model: string, body: any) {
+  const res = await fetch(`${BASE}/${normalizeModel(model)}:generateContent`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: opts.model ?? "google/gemini-2.5-flash",
-      messages: opts.messages,
-      ...(opts.tools ? { tools: opts.tools, tool_choice: opts.tool_choice } : {}),
-      ...(opts.response_format ? { response_format: opts.response_format } : {}),
-    }),
+    headers: { "x-goog-api-key": getKey(), "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     const text = await res.text();
-    if (res.status === 429) throw new Error("AI rate limit reached. Please try again shortly.");
-    if (res.status === 402) throw new Error("AI credits exhausted. Add credits in workspace settings.");
-    throw new Error(`AI error ${res.status}: ${text.slice(0, 200)}`);
+    if (res.status === 429) throw new Error("Gemini rate limit reached. Please try again shortly.");
+    if (res.status === 403 || res.status === 401) throw new Error("Gemini API key is invalid or lacks access.");
+    throw new Error(`Gemini error ${res.status}: ${text.slice(0, 200)}`);
   }
   return res.json();
 }
 
 export async function callAIText(messages: AIMessage[], model?: string): Promise<string> {
-  const data = await callAI({ messages, model });
-  return data.choices?.[0]?.message?.content ?? "";
+  const data = await geminiRequest(normalizeModel(model), toGeminiContents(messages));
+  const parts = data?.candidates?.[0]?.content?.parts ?? [];
+  return parts.map((p: any) => p?.text ?? "").join("").trim();
 }
 
 export async function callAITool<T>(opts: {
@@ -40,13 +68,25 @@ export async function callAITool<T>(opts: {
   tool: { name: string; description: string; parameters: any };
   model?: string;
 }): Promise<T> {
-  const data = await callAI({
-    messages: opts.messages,
-    model: opts.model,
-    tools: [{ type: "function", function: opts.tool }],
-    tool_choice: { type: "function", function: { name: opts.tool.name } },
+  const data = await geminiRequest(normalizeModel(opts.model), {
+    ...toGeminiContents(opts.messages),
+    tools: [{
+      functionDeclarations: [{
+        name: opts.tool.name,
+        description: opts.tool.description,
+        parameters: cleanSchema(opts.tool.parameters),
+      }],
+    }],
+    toolConfig: { functionCallingConfig: { mode: "ANY", allowedFunctionNames: [opts.tool.name] } },
   });
-  const args = data.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
-  if (!args) throw new Error("AI returned no structured output");
-  return JSON.parse(args) as T;
+  const parts = data?.candidates?.[0]?.content?.parts ?? [];
+  const call = parts.find((p: any) => p?.functionCall)?.functionCall;
+  if (call?.args) return call.args as T;
+  // Fallback: some responses come back as JSON text.
+  const text = parts.map((p: any) => p?.text ?? "").join("").trim();
+  const match = text.match(/\{[\s\S]*\}/);
+  if (match) {
+    try { return JSON.parse(match[0]) as T; } catch { /* ignore */ }
+  }
+  throw new Error("Gemini returned no structured output");
 }

@@ -53,6 +53,10 @@ function cleanSchema(schema: any): any {
 const FALLBACKS: Record<string, string[]> = {
   "gemini-3.1-pro-preview": ["gemini-3.6-flash", "gemini-3.5-flash-lite"],
   "gemini-3.6-flash": ["gemini-3.5-flash-lite"],
+  // Image models: fall back across the available image-capable models.
+  "gemini-3.1-flash-image": ["gemini-3.1-flash-lite-image", "gemini-2.5-flash-image"],
+  "gemini-3-pro-image": ["gemini-3.1-flash-image", "gemini-2.5-flash-image"],
+  "gemini-3.1-flash-lite-image": ["gemini-2.5-flash-image"],
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

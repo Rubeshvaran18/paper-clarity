@@ -145,6 +145,16 @@ function InfographicPage() {
         </div>
       )}
 
+      {paperId && genM.isError && !dataUrl && (
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
+          <div className="font-medium">Couldn't generate the infographic</div>
+          <div className="mt-1 text-muted-foreground">{(genM.error as any)?.message ?? "Please try again."}</div>
+          <Button size="sm" variant="outline" className="mt-3 rounded-full" onClick={() => genM.mutate(true)}>
+            <RefreshCw className="mr-2 h-3.5 w-3.5" /> Try again
+          </Button>
+        </div>
+      )}
+
       {dataUrl ? (
         <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -163,7 +173,7 @@ function InfographicPage() {
             <img src={dataUrl} alt={info.title} className="mx-auto max-h-[75vh] w-auto max-w-full rounded-lg" />
           </button>
         </div>
-      ) : (!busy && paperId && (
+      ) : (!busy && paperId && !genM.isError && (
         <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center">
           <ImageIcon className="mx-auto h-8 w-8 text-muted-foreground" />
           <div className="mt-3 text-sm text-muted-foreground">No infographic yet.</div>

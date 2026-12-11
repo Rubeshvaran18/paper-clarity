@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Loader2, Sparkles, RefreshCw, Download, ZoomIn, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useSelectedPaper } from "@/components/app/PaperSelection";
@@ -84,9 +85,12 @@ function InfographicPage() {
       return getFn({ data: { paperId } });
     },
     enabled: !!paperId,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   const genM = useMutation({
+    retry: false,
     mutationFn: (force: boolean) => {
       if (!paperId) throw new Error("Select a paper first");
       return genFn({ data: { paperId, force } });
@@ -98,17 +102,8 @@ function InfographicPage() {
     onError: (e: any) => toast.error(e?.message ?? "Generation failed"),
   });
 
-  const autoRan = useRef(false);
-  useEffect(() => {
-    if (autoRan.current) return;
-    if (!paperId || infoQ.isLoading || genM.isPending) return;
-    if (infoQ.data) return;
-    autoRan.current = true;
-    genM.mutate(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paperId, infoQ.data, infoQ.isLoading]);
-
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [confirmRegeneration, setConfirmRegeneration] = useState(false);
   const info: any = infoQ.data;
   const dataUrl: string | undefined = info?.content?.dataUrl;
   const busy = genM.isPending || (!!paperId && !info && infoQ.isFetched === false) || infoQ.isLoading;
@@ -127,9 +122,9 @@ function InfographicPage() {
             ) : "A one-page infographic summary of your uploaded paper."}
           </p>
         </div>
-        {paperId && (
+        {paperId && dataUrl && (
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" className="rounded-full" disabled={genM.isPending} onClick={() => genM.mutate(true)}>
+            <Button size="sm" variant="outline" className="rounded-full" disabled={genM.isPending} onClick={() => setConfirmRegeneration(true)}>
               {genM.isPending ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-2 h-3.5 w-3.5" />}
               Regenerate
             </Button>
@@ -143,10 +138,15 @@ function InfographicPage() {
         </div>
       )}
 
+      {infoQ.isError && <div role="alert" className="text-sm text-destructive">
+        Couldn't load your saved image.
+        <Button variant="outline" size="sm" className="ml-3" onClick={() => void infoQ.refetch()}>Retry</Button>
+      </div>}
+
       {paperId && busy && !dataUrl && (
         <div className="flex items-center gap-3 rounded-2xl border border-border bg-gradient-soft p-4 text-sm">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          Building a clean one-page infographic from your paper…
+          {genM.isPending ? "Building a clean one-page infographic from your paper…" : "Loading your saved infographic…"}
         </div>
       )}
 
@@ -154,7 +154,7 @@ function InfographicPage() {
         <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
           <div className="font-medium">Couldn't generate the infographic</div>
           <div className="mt-1 text-muted-foreground">{(genM.error as any)?.message ?? "Please try again."}</div>
-          <Button size="sm" variant="outline" className="mt-3 rounded-full" onClick={() => genM.mutate(true)}>
+          <Button size="sm" variant="outline" className="mt-3 rounded-full" disabled={genM.isPending || infoQ.isError} onClick={() => genM.mutate(false)}>
             <RefreshCw className="mr-2 h-3.5 w-3.5" /> Try again
           </Button>
         </div>
@@ -178,15 +178,28 @@ function InfographicPage() {
             <img src={dataUrl} alt={info.title} className="mx-auto max-h-[75vh] w-auto max-w-full rounded-lg" />
           </button>
         </div>
-      ) : (!busy && paperId && !genM.isError && (
+      ) : (!busy && paperId && !genM.isError && !infoQ.isError && (
         <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center">
           <ImageIcon className="mx-auto h-8 w-8 text-muted-foreground" />
           <div className="mt-3 text-sm text-muted-foreground">No infographic yet.</div>
-          <Button size="sm" className="mt-4 rounded-full bg-gradient-primary" onClick={() => genM.mutate(true)}>
+          <Button size="sm" className="mt-4 rounded-full bg-gradient-primary" disabled={genM.isPending} onClick={() => genM.mutate(false)}>
             <Sparkles className="mr-2 h-3.5 w-3.5" /> Generate infographic
           </Button>
         </div>
       ))}
+
+      <AlertDialog open={confirmRegeneration} onOpenChange={setConfirmRegeneration}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Generate a new image?</AlertDialogTitle>
+            <AlertDialogDescription>This makes another paid Gemini request and replaces your saved image after the new one is ready.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep saved image</AlertDialogCancel>
+            <AlertDialogAction onClick={() => genM.mutate(true)}>Generate new image</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
         <DialogContent className="max-w-6xl">

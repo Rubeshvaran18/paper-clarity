@@ -50,11 +50,15 @@ export const generateInfographic = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { reuseInfographicRequest } = await import("./infographic-cache.server");
+    return reuseInfographicRequest(userId, data.paperId, async () => {
     if (!data.force) {
-      const { data: existing } = await supabase
+      const { data: existing, error } = await supabase
         .from("visuals").select("id,type,title,content,paper_id,created_at")
         .eq("paper_id", data.paperId).eq("type", "infographic")
         .order("created_at", { ascending: false }).limit(1);
+      // A failed cache read must not trigger an unnecessary paid request.
+      if (error) throw new Error("Couldn't check your saved image. Please try again.");
       if (existing?.[0]) return existing[0];
     }
     const paper = await loadPaper(supabase, data.paperId);
@@ -62,15 +66,17 @@ export const generateInfographic = createServerFn({ method: "POST" })
     const { generateAIImage } = await import("./ai-image.server");
     const prompt = `A single clean, easy-to-understand one-page scientific infographic summarizing the research paper below. Modern flat-vector infographic style with a soft blue and white palette, icons, arrows, and simple flow-diagram sections. Include short labeled sections for: Research Objective, Methodology / Workflow, Key Findings, and Conclusion. Use concise text labels (a few words each), not paragraphs. Well-organized grid layout, publication quality, high resolution, white background, no watermarks, no page numbers, no fake logos. Title at top: "${(paper.title || "Research Summary").slice(0, 80)}".\n\nPaper details to visualize:\n${ctx.slice(0, 6000)}`;
     const dataUrl = await generateAIImage(prompt);
-    // Remove old infographics for this paper to keep one cached copy
-    await supabase.from("visuals").delete().eq("paper_id", data.paperId).eq("type", "infographic");
     const { data: saved, error } = await supabase.from("visuals").insert({
       paper_id: data.paperId, user_id: userId, type: "infographic",
       title: `${paper.title || "Paper"} — Visual Summary`,
       content: { kind: "image", dataUrl, prompt: "auto-infographic" },
     }).select("id,type,title,content,paper_id,created_at").single();
     if (error) throw new Error(error.message);
+    // Save successfully before removing previous versions, preserving the cache
+    // when either generation or persistence fails.
+    await supabase.from("visuals").delete().eq("paper_id", data.paperId).eq("type", "infographic").neq("id", saved.id).lt("created_at", saved.created_at);
     return saved;
+    });
   });
 
 // ============ FIGURE EXTRACTION ============

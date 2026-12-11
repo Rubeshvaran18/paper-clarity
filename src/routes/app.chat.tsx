@@ -9,6 +9,14 @@ import { listPapers } from "@/lib/papers.functions";
 import { listChat, sendChat } from "@/lib/chat.functions";
 
 export const Route = createFileRoute("/app/chat")({
+  head: () => ({ meta: [
+    { title: "AI Chat | Papertwin" },
+    { name: "description", content: "Ask questions about your uploaded research papers with Papertwin AI Chat." },
+    { property: "og:title", content: "AI Chat | Papertwin" },
+    { property: "og:description", content: "Explore your research papers through grounded AI conversations." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ChatPage,
   validateSearch: (s: Record<string, unknown>) => ({ paperId: (s.paperId as string) || undefined }),
 });
@@ -24,6 +32,7 @@ function ChatPage() {
   }, [ready, active]);
 
   if (papersQ.isLoading) return <div className="p-6"><Loader2 className="h-5 w-5 animate-spin" /></div>;
+  if (papersQ.isError) return <div role="alert" className="mx-auto max-w-2xl p-10 text-center text-sm text-destructive">{papersQ.error.message}<Button variant="outline" className="ml-3" onClick={() => void papersQ.refetch()}>Retry</Button></div>;
   if (!ready.length) return <div className="mx-auto max-w-2xl p-10 text-center text-sm text-muted-foreground">Upload a paper first to chat with it.</div>;
 
   return (
@@ -37,7 +46,7 @@ function ChatPage() {
           </button>
         ))}
       </aside>
-      {active && <ChatPanel paperId={active} title={ready.find((p: any) => p.id === active)?.title ?? ""} />}
+      {active && <ChatPanel key={active} paperId={active} title={ready.find((p: any) => p.id === active)?.title ?? ""} />}
     </div>
   );
 }
@@ -49,7 +58,10 @@ function ChatPanel({ paperId, title }: { paperId: string; title: string }) {
   const msgsQ = useQuery({ queryKey: ["chat", paperId], queryFn: () => list({ data: { paperId } }) });
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [msgsQ.data]);
+  useEffect(() => {
+    // Some browsers return a promise from scrolling; effects must not return it as cleanup.
+    void endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgsQ.data]);
 
   const m = useMutation({
     mutationFn: (message: string) => send({ data: { paperId, message } }),
@@ -57,7 +69,7 @@ function ChatPanel({ paperId, title }: { paperId: string; title: string }) {
       qc.setQueryData(["chat", paperId], (old: any) => [...(old ?? []), { id: "tmp-" + Date.now(), role: "user", content: message, created_at: new Date().toISOString() }]);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["chat", paperId] }),
-    onError: (e: any) => { qc.invalidateQueries({ queryKey: ["chat", paperId] }); alert(e?.message ?? "Failed"); },
+    onError: () => { void qc.invalidateQueries({ queryKey: ["chat", paperId] }); },
   });
 
   const messages = msgsQ.data ?? [];
@@ -73,7 +85,9 @@ function ChatPanel({ paperId, title }: { paperId: string; title: string }) {
         </div>
       </div>
       <div className="flex-1 space-y-4 overflow-y-auto p-5">
-        {messages.length === 0 && <div className="text-center text-sm text-muted-foreground">Ask me anything about this paper.</div>}
+        {msgsQ.isLoading && <Loader2 aria-label="Loading conversation" className="h-4 w-4 animate-spin" />}
+        {msgsQ.isError && <div role="alert" className="text-sm text-destructive">{msgsQ.error.message}<Button variant="outline" className="ml-3" onClick={() => void msgsQ.refetch()}>Retry</Button></div>}
+        {!msgsQ.isLoading && !msgsQ.isError && messages.length === 0 && <div className="text-center text-sm text-muted-foreground">Ask me anything about this paper.</div>}
         {messages.map((msg: any) => (
           <div key={msg.id} className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
             <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-gradient-primary text-white"}`}>
@@ -88,14 +102,15 @@ function ChatPanel({ paperId, title }: { paperId: string; title: string }) {
         <div ref={endRef} />
       </div>
       <div className="space-y-3 border-t border-border p-4">
+        {m.isError && <div role="alert" className="text-sm text-destructive">{m.error.message}<Button variant="outline" className="ml-3" onClick={() => m.mutate(m.variables)}>Retry</Button></div>}
         <div className="flex flex-wrap gap-1.5">
           {prompts.map((p) => (
             <button key={p} onClick={() => m.mutate(p)} disabled={m.isPending} className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] text-muted-foreground transition hover:border-primary hover:text-primary disabled:opacity-50">{p}</button>
           ))}
         </div>
         <form onSubmit={(e) => { e.preventDefault(); if (input.trim() && !m.isPending) { m.mutate(input); setInput(""); } }} className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-1.5 shadow-card focus-within:ring-2 focus-within:ring-primary/40">
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask anything about this paper…" className="flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
-          <Button type="submit" size="icon" className="h-8 w-8 rounded-lg bg-gradient-primary" disabled={m.isPending}><Send className="h-4 w-4" /></Button>
+          <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={4000} placeholder="Ask anything about this paper…" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
+          <Button type="submit" size="icon" aria-label="Send message" className="h-8 w-8 rounded-lg bg-gradient-primary" disabled={m.isPending || !input.trim()}><Send className="h-4 w-4" /></Button>
         </form>
       </div>
     </div>

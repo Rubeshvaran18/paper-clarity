@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { marked } from "marked";
+import ReactMarkdown from "react-markdown";
 import { Loader2, Sparkles, Download, FileDown, RefreshCw, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -96,7 +96,6 @@ function ThesisPage() {
     onError: (e: any) => toast.error(e?.message ?? "Failed to generate"),
   });
 
-  const html = useMemo(() => (markdown ? (marked.parse(markdown, { async: false }) as string) : ""), [markdown]);
   const sections = useMemo(() => extractSections(markdown), [markdown]);
 
   // Persist manual edits (debounced) so navigating away and back preserves changes.
@@ -274,11 +273,9 @@ function ThesisPage() {
                 </div>
                 <div className="rounded-2xl border border-border bg-card shadow-card">
                   <div className="border-b border-border px-4 py-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">Live preview</div>
-                  <div
-                    className="prose prose-sm dark:prose-invert max-w-none h-[70vh] overflow-auto p-6"
-                    // eslint-disable-next-line react/no-danger
-                    dangerouslySetInnerHTML={{ __html: html }}
-                  />
+                  <div className="prose prose-sm dark:prose-invert max-w-none h-[70vh] overflow-auto p-6">
+                    <ReactMarkdown>{markdown}</ReactMarkdown>
+                  </div>
                 </div>
               </div>
             )}

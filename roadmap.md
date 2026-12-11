@@ -1,3 +1,10 @@
+# Local deployment audit
+
+- [ ] Check project diagnostics, tests, dependencies, and all public/workspace pages.
+- [ ] Fix confirmed local sign-in and error-handling problems without changing the theme.
+- [ ] Document local setup, required secrets, and a local production server command.
+- [ ] Verify upload, saved paper tools, mobile navigation, and sign-out with a test account.
+
 # Paper selection
 
 - [x] Add a shared paper dropdown to every workspace page.

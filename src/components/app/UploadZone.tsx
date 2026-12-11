@@ -9,6 +9,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { processUploadedPaper, processArxivPaper } from "@/lib/papers.functions";
+import { validatePaperFile, arxivPdfUrl } from "@/lib/upload-validation";
 
 export function UploadZone() {
   const { user } = useAuth();
@@ -24,6 +25,7 @@ export function UploadZone() {
   const upload = useMutation({
     mutationFn: async (file: File) => {
       if (!user) throw new Error("Sign in first");
+      validatePaperFile(file);
       const ext = file.name.split(".").pop() || "pdf";
       const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage.from("papers").upload(path, file, { contentType: file.type || "application/pdf" });
@@ -37,11 +39,18 @@ export function UploadZone() {
       setFileName(null);
       if (res?.id) navigate({ to: "/app/papers/$paperId", params: { paperId: res.id } });
     },
-    onError: (e: any) => toast.error("Upload failed", { description: e?.message }),
+    onError: (e: Error) => {
+      setFileName(null);
+      void qc.invalidateQueries({ queryKey: ["papers"] });
+      toast.error("Upload failed", { description: e.message });
+    },
   });
 
   const arxiv = useMutation({
-    mutationFn: async (url: string) => processArxiv({ data: { url } }),
+    mutationFn: async (url: string) => {
+      arxivPdfUrl(url);
+      return processArxiv({ data: { url } });
+    },
     onSuccess: (res: any) => {
       toast.success("arXiv paper processed");
       qc.invalidateQueries({ queryKey: ["papers"] });
@@ -55,6 +64,11 @@ export function UploadZone() {
   const handleFiles = (files: FileList | File[]) => {
     const file = Array.from(files)[0];
     if (!file) return;
+    if (upload.isPending || arxiv.isPending) return;
+    try { validatePaperFile(file); } catch (error) {
+      toast.error("Upload failed", { description: error instanceof Error ? error.message : "Choose a PDF or DOCX file." });
+      return;
+    }
     setFileName(file.name);
     upload.mutate(file);
   };
@@ -87,9 +101,9 @@ export function UploadZone() {
         {!uploading && !fileName && !showArxiv && (
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <label>
-              <input type="file" accept=".pdf" className="hidden" onChange={(e) => e.target.files && handleFiles(e.target.files)} />
+              <input type="file" accept=".pdf,.docx" className="hidden" onChange={(e) => { if (e.target.files) handleFiles(e.target.files); e.target.value = ""; }} />
               <Button asChild className="rounded-full bg-gradient-primary shadow-elegant hover:opacity-95">
-                <span><Upload className="mr-2 h-4 w-4" /> Choose PDF</span>
+                <span><Upload className="mr-2 h-4 w-4" /> Choose paper</span>
               </Button>
             </label>
             <Button variant="outline" className="rounded-full" onClick={() => setShowArxiv(true)}>

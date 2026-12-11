@@ -1,245 +1,76 @@
-# Paper twin
+# Papertwin
 
-Build a modern AI-powered SaaS web application called “Papertwin” that transforms research papers into visual explanations for easy understanding.
+Papertwin is a TanStack Start / React research workspace with authenticated paper uploads, Gemini analysis and chat, scientific visuals, figure interpretation, presentations, academic documents, and read-only MCP tools.
 
-STYLE & UI:
-- Clean futuristic UI
-- Minimal modern SaaS design
-- White background with blue gradient accents
-- Smooth rounded cards
-- Glassmorphism + subtle shadows
-- Responsive for desktop/tablet/mobile
-- Professional research-tech aesthetic
-- Use modern typography similar to Notion + Perplexity + Canva
-- Add smooth animations and hover transitions
-- Dark mode support
-- Blue primary color theme (#2563EB)
-- Sidebar navigation with icons
-- Dashboard layout similar to premium AI productivity apps
+## Run on your computer
 
-MAIN PURPOSE:
-Users upload research papers (PDF/DOCX), and the AI automatically:
-- summarizes papers
-- extracts important concepts
-- generates visual explanations
-- creates diagrams/flowcharts/charts
-- provides AI chat with the paper
-- generates study materials
+Requires **Node.js 22.16 or newer in the Node 22 series** and **Bun** (recommended package manager; also used by the regression tests).
 
-PAGES & FEATURES:
+1. Clone or download this repository, then open its folder in a terminal.
+2. Install the locked dependencies:
 
-1. LANDING PAGE
-- Hero section with tagline:
-  “Turn Research Papers into Visual Intelligence”
-- Animated upload illustration
-- CTA button: “Upload Paper”
-- Showcase visual examples
-- Features section
-- Testimonials
-- Pricing section
-- FAQ
-- Footer
+   ```sh
+   bun install --frozen-lockfile
+   ```
 
-2. AUTHENTICATION
-- Sign up / Login
-- Google authentication
-- Forgot password
-- Profile management
+3. Copy `.env.local.example` to `.env.local`. Enter your Gemini key in that local file, never in source code or chat. Keep the existing `.env` for this project's public backend connection values; `.env.local` overrides them when needed.
+4. Start the full application:
 
-3. MAIN DASHBOARD
-Sidebar Menu:
-- Dashboard
-- My Papers
-- AI Chat
-- Visual Library
-- Mind Maps
-- Flashcards
-- Presentations
-- Citation Graph
-- Settings
+   ```sh
+   bun run dev:local
+   ```
 
-Topbar:
-- Search papers
-- Notifications
-- User profile
-- Dark mode toggle
+5. Open **http://localhost:8080**.
 
-Dashboard Widgets:
-- Recent uploads
-- AI insights
-- Generated visuals
-- Study statistics
-- Saved notes
+The `dev:local` command loads both `.env` and `.env.local` for server functions as well as the browser. `bun run dev` remains available for the Lovable preview.
 
-4. PAPER UPLOAD SYSTEM
-- Drag & drop upload
-- Support PDF and DOCX
-- Upload progress animation
-- File preview
-- AI processing indicator
-- Cloud storage integration
+### Required configuration
 
-5. AI PAPER ANALYZER
-Automatically extract:
-- Abstract
-- Methodology
-- Results
-- Conclusion
-- Keywords
-- Equations
-- References
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Public backend address used by the browser |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Public browser connection key |
+| `SUPABASE_URL` | Backend address used by authenticated server functions |
+| `SUPABASE_PUBLISHABLE_KEY` | Public connection key used on the server |
+| `GEMINI_API_KEY` | Private Google AI key, server only |
 
-Generate:
-- Simple summary
-- Key takeaways
-- Technical explanation
-- Beginner explanation
-- Research contribution
+The supplied `.env` already contains this project's public connection settings. The private Gemini key stored in Lovable **does not download with the code**; add your own value to `.env.local`. Never use `VITE_GEMINI_API_KEY`. The current app does not use a service-role key for its paper tools, so it is not required.
 
-6. VISUAL GENERATION SYSTEM
-Generate automatically:
-- Flowcharts
-- Architecture diagrams
-- Timelines
-- Comparison charts
-- Statistical graphs
-- Infographics
-- Concept maps
-- Process diagrams
+Running locally does **not** mean offline: accounts, files, and saved outputs still use the existing Lovable Cloud backend, and AI calls need internet access and available Gemini quota. Do not copy real user data into a different backend without a migration.
 
-Visual section should contain:
-- Interactive cards
-- Zoomable diagrams
-- Download as PNG/PDF
-- Fullscreen mode
+### Local sign-in
 
-7. AI CHAT WITH PAPER
-Chat interface similar to ChatGPT:
-- Ask questions about the paper
-- “Explain in simple terms”
-- “Generate viva questions”
-- “Summarize methodology”
-- “Explain equation”
-- “Compare with existing methods”
+Email/password uses the same accounts as the configured backend. Email confirmation and password reset require `http://localhost:8080/login` and `http://localhost:8080/reset-password` in the backend's allowed redirect addresses.
 
-Features:
-- Streaming AI responses
-- Chat history
-- Suggested prompts
-- Voice input
+Google sign-in on localhost uses the backend's Google OAuth provider, not Lovable's hosted sign-in broker. Configure that provider with your own Google OAuth web-client credentials and allow the local return address `http://localhost:8080/login`. This setup is separate from the Gemini API key. Google OAuth completion on your own computer must be tested after these settings are configured.
 
-8. STUDY TOOLS
-Generate:
-- Flashcards
-- Quiz questions
-- Revision notes
-- Mind maps
-- PPT presentation slides
-
-9. CITATION GRAPH
-Interactive visualization showing:
-- Related papers
-- Authors
-- Citation networks
-- Research trends
-
-10. PAPER DETAIL PAGE
-Tabs:
-- Summary
-- Visuals
-- Key Concepts
-- AI Chat
-- Notes
-- References
-
-Include:
-- Original paper preview
-- Highlighted important sections
-- Visual explanation timeline
-
-11. SETTINGS PAGE
-- Profile settings
-- API settings
-- Theme customization
-- Export settings
-- Notification preferences
-
-TECH STACK IMPLEMENTATION:
-Frontend:
-- Next.js
-- React
-- TailwindCSS
-- Framer Motion
-- TypeScript
-
-Backend:
-- FastAPI
-- Python
-
-AI INTEGRATION:
-- OpenAI/Gemini API integration
-- Research paper summarization
-- NLP processing
-- Visual generation pipeline
-
-DATABASE:
-- Supabase/PostgreSQL
-
-VISUALIZATION LIBRARIES:
-- Mermaid.js
-- D3.js
-- Chart.js
-
-ADDITIONAL FEATURES:
-- Real-time processing status
-- Download generated visuals
-- Shareable paper links
-- Collaborative annotations
-- Bookmarking
-- Folder organization
-- Multi-language support
-- AI-powered recommendations
-
-DESIGN REFERENCES:
-Mix of:
-- Notion
-- Perplexity AI
-- Canva
-- Linear
-- ChatGPT
-- Figma SaaS dashboards
-
-IMPORTANT:
-- Make the UI highly polished and startup-ready
-- Include realistic dummy research paper data
-- Add interactive charts and animations
-- Ensure all pages are connected
-- Create reusable components
-- Make it feel like a real premium AI product
-- Include smooth loading states/skeletons
-- Add premium SaaS dashboard feel
-- Focus heavily on visualization and AI interaction
-
-OUTPUT:
-Generate the complete frontend structure with all pages, components, layouts, responsive design, animations, and interactive UI ready for implementation in Lovable.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/b722921c-ba67-4390-9192-122d0c7bc0b9).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Local production server
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun run build:local
+bun run start:local
 ```
+
+The local build explicitly selects Nitro's Node server output. The start command loads the environment files and runs `.output/server/index.mjs`; open the address printed by the server (normally `http://localhost:3000`). Allow that origin's login/reset addresses too, or set `PORT=8080` in `.env.local` and stop the development server first. `bun run build` remains the default hosting build and is not a static-only site build.
+
+## Verification
+
+```sh
+bun run test
+bun run lint
+```
+
+Regression tests cover paper selection, duplicate image-request protection, upload formats and the 50MB limit, arXiv URL validation, and local Google sign-in host selection. The inherited lint configuration also treats legacy explicit `any` types and formatting differences as errors; these are separate from page/runtime failures and remain cleanup work where not changed by this audit.
+
+## Upload and AI troubleshooting
+
+- PDF and DOCX files must be nonempty and no larger than 50MB. Scanned PDFs without selectable text require OCR first.
+- Upload requires a signed-in account and the existing private `papers` storage bucket and application tables.
+- Failed downloads or analysis now mark the paper as failed instead of leaving it permanently processing.
+- AI quota/billing errors come from Google; replacing the API key does not automatically add quota.
+- Scientific images are generated only when requested; saved images are reused. Do not trigger image generation to test an empty screen.
+- Generated thesis content renders as Markdown, not executable HTML.
+
+## Deployment status
+
+This repository supports local development and a local Node production command. The audit checks the running Lovable preview and regression tests; it does not certify your computer, an external Google OAuth configuration, or every production-hosting environment. Dependency advisories that cannot be patched within existing package ranges must be reviewed before public deployment.

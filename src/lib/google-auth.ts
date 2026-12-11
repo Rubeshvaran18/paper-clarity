@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { usesLovableGoogleBroker } from "./auth-events";
 
 /**
  * Google sign-in that works on Lovable previews/published sites AND on
@@ -12,7 +13,7 @@ import { lovable } from "@/integrations/lovable";
  */
 export async function signInWithGoogle(): Promise<{ error?: string }> {
   const host = typeof window !== "undefined" ? window.location.hostname : "";
-  const isLovableHost = /(^|\.)lovable\.(app|dev)$/.test(host) || host === "localhost";
+  const isLovableHost = usesLovableGoogleBroker(host);
 
   if (isLovableHost) {
     const result = await lovable.auth.signInWithOAuth("google", {
@@ -24,7 +25,7 @@ export async function signInWithGoogle(): Promise<{ error?: string }> {
 
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${window.location.origin}/app` },
+    options: { redirectTo: `${window.location.origin}/login` },
   });
   if (error) return { error: error.message };
   return {};

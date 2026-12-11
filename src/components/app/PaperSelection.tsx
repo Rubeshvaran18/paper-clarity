@@ -29,9 +29,10 @@ export function PaperSelectionProvider({ children }: { children: ReactNode }) {
   const requestedId = detailId ?? (typeof location.search["paperId"] === "string" ? location.search["paperId"] : undefined);
   const papers = query.data ?? [];
   const paper = resolveSelectedPaper(papers, requestedId, selectedId);
+  const activeId = paper?.id;
   useEffect(() => {
-    if (paper) setSelectedId(paper.id);
-  }, [paper?.id]);
+    if (activeId) setSelectedId(activeId);
+  }, [activeId]);
 
   const selectPaper = (id: string) => {
     setSelectedId(id);

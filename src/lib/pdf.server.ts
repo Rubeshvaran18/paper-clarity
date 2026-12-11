@@ -1,4 +1,5 @@
 import { extractText, getDocumentProxy } from "unpdf";
+import { arxivPdfUrl, MAX_PAPER_BYTES } from "./upload-validation";
 
 export async function extractPdfText(buffer: ArrayBuffer): Promise<{ text: string; pages: number }> {
   const pdf = await getDocumentProxy(new Uint8Array(buffer));
@@ -8,11 +9,16 @@ export async function extractPdfText(buffer: ArrayBuffer): Promise<{ text: strin
 }
 
 export async function fetchArxivPdf(url: string): Promise<ArrayBuffer> {
-  // Normalize arxiv abs URL to pdf URL
-  let pdfUrl = url.trim();
-  const m = pdfUrl.match(/arxiv\.org\/abs\/([\w.\-\/]+)/i);
-  if (m) pdfUrl = `https://arxiv.org/pdf/${m[1]}.pdf`;
-  const res = await fetch(pdfUrl, { headers: { "User-Agent": "Papertwin/1.0" } });
+  const pdfUrl = arxivPdfUrl(url);
+  const res = await fetch(pdfUrl, { redirect: "manual", headers: { "User-Agent": "Papertwin/1.0" } });
   if (!res.ok) throw new Error(`Failed to fetch PDF (${res.status})`);
-  return res.arrayBuffer();
+  const buffer = await res.arrayBuffer();
+  if (buffer.byteLength > MAX_PAPER_BYTES) throw new Error("Choose a file no larger than 50MB.");
+  return buffer;
+}
+
+export async function extractPaperText(buffer: ArrayBuffer, filename: string) {
+  if (!/\.docx$/i.test(filename)) return extractPdfText(buffer);
+  const { extractDocxText } = await import("./docx.server");
+  return { text: await extractDocxText(buffer), pages: null };
 }

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { Filter, Grid3x3, List, Search, Trash2 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -9,7 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { listPapers, deletePaper } from "@/lib/papers.functions";
 
-export const Route = createFileRoute("/app/papers")({ head: () => ({ meta: [{ title: "My Papers | Papertwin" }, { name: "description", content: "Manage and explore your uploaded research papers in Papertwin." }, { property: "og:title", content: "My Papers | Papertwin" }, { property: "og:description", content: "Manage and explore your uploaded research papers in Papertwin." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }), component: PapersPage });
+export const Route = createFileRoute("/app/papers")({ head: () => ({ meta: [{ title: "My Papers | Papertwin" }, { name: "description", content: "Manage and explore your uploaded research papers in Papertwin." }, { property: "og:title", content: "My Papers | Papertwin" }, { property: "og:description", content: "Manage and explore your uploaded research papers in Papertwin." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }), component: PapersRoute });
+
+function PapersRoute() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  return pathname.startsWith("/app/papers/") ? <Outlet /> : <PapersPage />;
+}
 
 function PapersPage() {
   const [q, setQ] = useState("");
@@ -27,6 +32,7 @@ function PapersPage() {
   const papers = papersQ.data ?? [];
   const filtered = papers.filter((p: any) =>
     p.title.toLowerCase().includes(q.toLowerCase()) ||
+    (p.authors ?? []).some((author: string) => author.toLowerCase().includes(q.toLowerCase())) ||
     (p.tags ?? []).some((t: string) => t.toLowerCase().includes(q.toLowerCase()))
   );
 
@@ -49,7 +55,7 @@ function PapersPage() {
         </div>
       </div>
 
-      {papersQ.isLoading ? (
+      {papersQ.isError ? <div role="alert" className="text-sm text-destructive">{papersQ.error.message}<Button variant="outline" className="ml-3" onClick={() => void papersQ.refetch()}>Retry</Button></div> : papersQ.isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {[1, 2, 3, 4].map((i) => <div key={i} className="h-48 animate-pulse rounded-2xl bg-muted" />)}
         </div>

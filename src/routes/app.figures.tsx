@@ -91,7 +91,9 @@ function FiguresPage() {
         </div>
       )}
 
-      {paperId && !figuresQ.isLoading && figures.length === 0 && (
+      {figuresQ.isError && <div role="alert" className="text-sm text-destructive">{figuresQ.error.message}<Button variant="outline" className="ml-3" onClick={() => void figuresQ.refetch()}>Retry</Button></div>}
+
+      {paperId && !figuresQ.isLoading && !figuresQ.isError && figures.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center">
           <ScanSearch className="mx-auto h-8 w-8 text-muted-foreground" />
           <div className="mt-3 text-sm text-muted-foreground">No figures, graphs, tables, or images were found in this research paper.</div>

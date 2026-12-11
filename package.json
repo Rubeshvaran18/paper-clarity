@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "dev:local": "node --env-file=.env --env-file-if-exists=.env.local node_modules/vite/bin/vite.js --port 8080",
     "build": "vite build",
+    "build:local": "node --env-file=.env --env-file-if-exists=.env.local scripts/build-local.mjs",
+    "start:local": "node --env-file=.env --env-file-if-exists=.env.local .output/server/index.mjs",
+    "test": "bun test src/lib",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -54,11 +58,13 @@
     "date-fns": "^4.1.0",
     "docx": "^9.7.1",
     "embla-carousel-react": "^8.6.0",
+    "fast-xml-parser": "^5.12.1",
     "input-otp": "^1.4.2",
     "jspdf": "^4.2.1",
+    "jszip": "^3.10.2",
     "lucide-react": "^0.575.0",
     "marked": "^18.0.7",
-    "mermaid": "^11.15.0",
+    "mermaid": "11.16.1",
     "nitro": "3.0.260603-beta",
     "pptxgenjs": "^4.0.1",
     "react": "^19.2.0",
@@ -75,7 +81,7 @@
     "unpdf": "^1.6.2",
     "vaul": "^1.1.2",
     "vite-tsconfig-paths": "^6.0.2",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",

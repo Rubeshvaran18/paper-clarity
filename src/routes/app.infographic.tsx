@@ -36,10 +36,11 @@ async function dataUrlToBlob(dataUrl: string, mime: string): Promise<Blob> {
   await new Promise((res, rej) => { img.onload = () => res(null); img.onerror = rej; });
   const canvas = document.createElement("canvas");
   canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Image export is not supported by this browser.");
   if (mime === "image/jpeg") { ctx.fillStyle = "white"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.drawImage(img, 0, 0);
-  return await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), mime, 0.95));
+  return await new Promise<Blob>((res, reject) => canvas.toBlob((blob) => blob ? res(blob) : reject(new Error("Image export failed.")), mime, 0.95));
 }
 
 async function downloadImageAs(dataUrl: string, fmt: "png" | "jpg" | "pdf", baseName: string) {
@@ -107,7 +108,7 @@ function InfographicPage() {
   const info: any = infoQ.data;
   const dataUrl: string | undefined = info?.content?.dataUrl;
   const busy = genM.isPending || (!!paperId && !info && infoQ.isFetched === false) || infoQ.isLoading;
-  const baseName = (info?.title ?? "infographic").replace(/[^\w\-]+/g, "_").slice(0, 60) || "infographic";
+  const baseName = (info?.title ?? "infographic").replace(/[^\w-]+/g, "_").slice(0, 60) || "infographic";
 
   const noPaper = !papersLoading && !paperId;
 

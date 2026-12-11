@@ -31,14 +31,17 @@ export const sendChat = createServerFn({ method: "POST" })
     if (pErr) throw new Error(pErr.message);
     if (!paper) throw new Error("Paper not found");
 
-    const { data: history } = await supabase
+    const { data: recentHistory, error: historyError } = await supabase
       .from("paper_chats")
       .select("role, content")
       .eq("paper_id", data.paperId)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(20);
+    if (historyError) throw new Error(historyError.message);
+    const history = [...(recentHistory ?? [])].reverse();
 
-    await supabase.from("paper_chats").insert({ paper_id: data.paperId, user_id: userId, role: "user", content: data.message });
+    const { error: messageError } = await supabase.from("paper_chats").insert({ paper_id: data.paperId, user_id: userId, role: "user", content: data.message });
+    if (messageError) throw new Error(messageError.message);
 
     const context_text = [
       `Title: ${paper.title}`,
@@ -57,7 +60,9 @@ export const sendChat = createServerFn({ method: "POST" })
       { role: "user", content: data.message },
     ];
     const reply = await callAIText(messages);
-    const { data: saved } = await supabase.from("paper_chats").insert({ paper_id: data.paperId, user_id: userId, role: "assistant", content: reply }).select("id,role,content,created_at").single();
+    if (!reply) throw new Error("Gemini returned an empty reply. Please try again.");
+    const { data: saved, error: replyError } = await supabase.from("paper_chats").insert({ paper_id: data.paperId, user_id: userId, role: "assistant", content: reply }).select("id,role,content,created_at").single();
+    if (replyError) throw new Error(replyError.message);
     return saved;
   });
 
@@ -65,6 +70,7 @@ export const clearChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { paperId: string }) => z.object({ paperId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    await context.supabase.from("paper_chats").delete().eq("paper_id", data.paperId);
+    const { error } = await context.supabase.from("paper_chats").delete().eq("paper_id", data.paperId);
+    if (error) throw new Error(error.message);
     return { ok: true };
   });

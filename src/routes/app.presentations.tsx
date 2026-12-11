@@ -22,6 +22,7 @@ function PresentationsPage() {
   const delM = useMutation({
     mutationFn: (id: string) => del({ data: { id } }),
     onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["presentations"] }); },
+    onError: (error: Error) => toast.error(error.message),
   });
   const genM = useMutation({
     mutationFn: () => {
@@ -37,13 +38,13 @@ function PresentationsPage() {
   const autoRan = useRef(false);
   useEffect(() => {
     if (autoRan.current) return;
-    if (papersLoading || q.isLoading) return;
+    if (papersLoading || q.isLoading || q.isError) return;
     if (!paperId) return;
     if (forPaper.length > 0) return;
     autoRan.current = true;
     genM.mutate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paperId, q.data, q.isLoading, papersLoading]);
+  }, [paperId, q.data, q.isLoading, q.isError, papersLoading]);
 
   const noPaper = !papersLoading && !paperId;
   const list_ = paperId ? forPaper : (q.data ?? []);
@@ -73,6 +74,9 @@ function PresentationsPage() {
         </div>
       )}
 
+      {q.isError && <div role="alert" className="text-sm text-destructive">Couldn't load saved presentations.<Button variant="outline" className="ml-3" onClick={() => void q.refetch()}>Retry</Button></div>}
+      {genM.isError && <div role="alert" className="text-sm text-destructive">{genM.error.message}</div>}
+
       {genM.isPending && (
         <div className="flex items-center gap-3 rounded-2xl border border-border bg-gradient-soft p-4 text-sm">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
@@ -83,7 +87,7 @@ function PresentationsPage() {
       {q.isLoading || papersLoading ? <div className="h-32 animate-pulse rounded-2xl bg-muted" /> : list_.length === 0 && !genM.isPending && paperId ? (
         <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center text-sm text-muted-foreground">
           <FileText className="mx-auto h-6 w-6 text-muted-foreground" />
-          <div className="mt-2">Preparing your first deck from <span className="font-medium text-foreground">{paper?.title}</span>…</div>
+          <div className="mt-2">No presentation saved for <span className="font-medium text-foreground">{paper?.title}</span>.</div>
         </div>
       ) : (
         <div className="space-y-5">

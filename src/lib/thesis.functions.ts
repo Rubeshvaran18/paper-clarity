@@ -151,7 +151,7 @@ export const generateThesisDoc = createServerFn({ method: "POST" })
     const finalMd = markdown.trim();
     // Persist full-document generations so they survive navigation.
     if (!data.sectionOnly) {
-      await supabase.from("theses").upsert({
+      const { error } = await supabase.from("theses").upsert({
         user_id: userId,
         paper_id: data.paperId,
         doc_type: data.docType,
@@ -160,6 +160,7 @@ export const generateThesisDoc = createServerFn({ method: "POST" })
         length, style, citation, language,
         updated_at: new Date().toISOString(),
       }, { onConflict: "user_id,paper_id,doc_type" });
+      if (error) throw new Error(error.message);
     }
     return {
       markdown: finalMd,

@@ -19,7 +19,7 @@ export function Topbar({ onMenu }: { onMenu?: () => void }) {
   const handleSignOut = async () => { await signOut(); navigate({ to: "/login" }); };
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-6">
-      <Button variant="ghost" size="icon" className="md:hidden" onClick={onMenu}>
+      <Button variant="ghost" size="icon" className="shrink-0 md:hidden" aria-label="Open menu" onClick={onMenu}>
         <Menu className="h-5 w-5" />
       </Button>
       <PaperSelector />
@@ -32,7 +32,7 @@ export function Topbar({ onMenu }: { onMenu?: () => void }) {
         <kbd className="absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground sm:inline-block">⌘K</kbd>
       </div>
       <div className="ml-auto flex items-center gap-1.5">
-        <Button variant="ghost" size="icon" onClick={toggle} className="rounded-full">
+        <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme" className="rounded-full">
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
         <Button variant="ghost" size="icon" className="relative rounded-full">

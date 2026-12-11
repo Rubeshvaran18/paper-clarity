@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { extractPdfText, fetchArxivPdf } from "./pdf.server";
+import { extractPaperText, fetchArxivPdf } from "./pdf.server";
+import { validatePaperFile, arxivPdfUrl } from "./upload-validation";
 import { callAITool, callAIText } from "./ai.server";
 
 const paperSchema = {
@@ -45,16 +46,16 @@ async function extractStructured(text: string, fallbackTitle?: string): Promise<
 
 async function runProcessing(opts: {
   supabase: any; userId: string; paperId: string;
-  buffer: ArrayBuffer; fallbackTitle?: string;
+  buffer: ArrayBuffer; fallbackTitle?: string; fileName?: string;
 }) {
-  const { supabase, paperId, userId, buffer, fallbackTitle } = opts;
+  const { supabase, paperId, userId, buffer, fallbackTitle, fileName } = opts;
   try {
     await supabase.from("papers").update({ status: "processing", progress: 20 }).eq("id", paperId).eq("user_id", userId);
-    const { text, pages } = await extractPdfText(buffer);
-    if (!text || text.length < 100) throw new Error("Could not extract text from PDF.");
+    const { text, pages } = await extractPaperText(buffer, fileName ?? "paper.pdf");
+    if (!text || text.length < 100) throw new Error("Could not extract enough text from this paper. Scanned PDFs need OCR first.");
     await supabase.from("papers").update({ progress: 55, pages, raw_text: text.slice(0, 200000) }).eq("id", paperId).eq("user_id", userId);
     const data = await extractStructured(text, fallbackTitle);
-    await supabase.from("papers").update({
+    const { error: saveError } = await supabase.from("papers").update({
       status: "processed", progress: 100,
       title: data.title || fallbackTitle || "Untitled Paper",
       authors: data.authors ?? [],
@@ -70,6 +71,7 @@ async function runProcessing(opts: {
       tags: data.tags ?? [],
       updated_at: new Date().toISOString(),
     }).eq("id", paperId).eq("user_id", userId);
+    if (saveError) throw new Error(saveError.message);
     return { ok: true };
   } catch (e: any) {
     await supabase.from("papers").update({ status: "error", error: e?.message ?? "Processing failed" }).eq("id", paperId).eq("user_id", userId);
@@ -104,9 +106,11 @@ export const deletePaper = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: paper } = await context.supabase.from("papers").select("file_path").eq("id", data.id).maybeSingle();
     if (paper?.file_path) {
-      await context.supabase.storage.from("papers").remove([paper.file_path]);
+      const { error } = await context.supabase.storage.from("papers").remove([paper.file_path]);
+      if (error) throw new Error(error.message);
     }
-    await context.supabase.from("papers").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("papers").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
 
@@ -118,15 +122,22 @@ export const processUploadedPaper = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    validatePaperFile({ name: data.fileName, size: 1 });
     const { data: ins, error: insErr } = await supabase.from("papers").insert({
       user_id: userId, title: data.fileName.replace(/\.[^.]+$/, ""), file_path: data.filePath, status: "processing", progress: 10,
     }).select("id").single();
     if (insErr) throw new Error(insErr.message);
     const paperId = ins.id;
-    const { data: file, error: dlErr } = await supabase.storage.from("papers").download(data.filePath);
-    if (dlErr) throw new Error(`Download failed: ${dlErr.message}`);
-    const buffer = await (file as Blob).arrayBuffer();
-    await runProcessing({ supabase, userId, paperId, buffer, fallbackTitle: data.fileName.replace(/\.[^.]+$/, "") });
+    try {
+      const { data: file, error: dlErr } = await supabase.storage.from("papers").download(data.filePath);
+      if (dlErr || !file) throw new Error(`Download failed: ${dlErr?.message ?? "File not found"}`);
+      validatePaperFile({ name: data.fileName, size: file.size });
+      const buffer = await file.arrayBuffer();
+      await runProcessing({ supabase, userId, paperId, buffer, fileName: data.fileName, fallbackTitle: data.fileName.replace(/\.[^.]+$/, "") });
+    } catch (error) {
+      await supabase.from("papers").update({ status: "error", error: error instanceof Error ? error.message : "Processing failed" }).eq("id", paperId);
+      throw error;
+    }
     return { id: paperId };
   });
 
@@ -135,13 +146,19 @@ export const processArxivPaper = createServerFn({ method: "POST" })
   .inputValidator((d: { url: string }) => z.object({ url: z.string().url().max(500) }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    arxivPdfUrl(data.url);
     const { data: ins, error: insErr } = await supabase.from("papers").insert({
       user_id: userId, title: "arXiv paper", source_url: data.url, status: "processing", progress: 5,
     }).select("id").single();
     if (insErr) throw new Error(insErr.message);
     const paperId = ins.id;
-    const buffer = await fetchArxivPdf(data.url);
-    await runProcessing({ supabase, userId, paperId, buffer, fallbackTitle: "arXiv paper" });
+    try {
+      const buffer = await fetchArxivPdf(data.url);
+      await runProcessing({ supabase, userId, paperId, buffer, fallbackTitle: "arXiv paper" });
+    } catch (error) {
+      await supabase.from("papers").update({ status: "error", error: error instanceof Error ? error.message : "Import failed" }).eq("id", paperId);
+      throw error;
+    }
     return { id: paperId };
   });
 

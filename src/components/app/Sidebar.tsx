@@ -4,7 +4,7 @@ import {
   Presentation, Settings, Sparkles, Plus, GraduationCap, ScanSearch,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 const nav: { to: string; label: string; icon: any; exact?: boolean }[] = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -83,7 +83,8 @@ export function AppSidebar({ mobileOpen, onMobileOpenChange }: { mobileOpen?: bo
         <SidebarInner />
       </aside>
       <Sheet open={!!mobileOpen} onOpenChange={(o) => onMobileOpenChange?.(o)}>
-        <SheetContent side="left" className="w-72 p-0 md:hidden">
+        <SheetContent side="left" className="w-72 p-0 md:hidden" aria-describedby={undefined}>
+          <SheetTitle className="sr-only">Workspace navigation</SheetTitle>
           <SidebarInner onNavigate={() => onMobileOpenChange?.(false)} />
         </SheetContent>
       </Sheet>

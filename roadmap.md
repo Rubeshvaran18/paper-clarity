@@ -1,9 +1,11 @@
 # Local deployment audit
 
-- [ ] Check project diagnostics, tests, dependencies, and all public/workspace pages.
-- [ ] Fix confirmed local sign-in and error-handling problems without changing the theme.
-- [ ] Document local setup, required secrets, and a local production server command.
-- [ ] Verify upload, saved paper tools, mobile navigation, and sign-out with a test account.
+- [x] Check project diagnostics, tests, dependencies, and all public/workspace pages.
+- [x] Fix confirmed local sign-in and error-handling problems without changing the theme.
+- [x] Document local setup, required secrets, and a local production server command.
+- [x] Verify PDF/DOCX upload, Gemini chat, captions, saved presentations/thesis, document downloads, mobile navigation, and sign-out with a test account.
+
+Audit limitations: inherited explicit-any/formatting lint failures remain; some dependency advisories are pinned by parent packages and need compatible upstream releases or a separate upgrade. Local Google OAuth needs the user's provider configuration, and the standalone Node production output must be tested on the target computer.
 
 # Paper selection
 

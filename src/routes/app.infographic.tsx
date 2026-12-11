@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Loader2, Sparkles, RefreshCw, Download, ZoomIn, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
-import { getLatestPaper } from "@/lib/papers.functions";
+import { useSelectedPaper } from "@/components/app/PaperSelection";
 import { getInfographic, generateInfographic } from "@/lib/figures.functions";
 
 export const Route = createFileRoute("/app/infographic")({
@@ -71,23 +71,28 @@ async function downloadImageAs(dataUrl: string, fmt: "png" | "jpg" | "pdf", base
 
 function InfographicPage() {
   const qc = useQueryClient();
-  const latestFn = useServerFn(getLatestPaper);
   const getFn = useServerFn(getInfographic);
   const genFn = useServerFn(generateInfographic);
 
-  const latestQ = useQuery({ queryKey: ["latest-paper"], queryFn: () => latestFn() });
-  const paperId: string | undefined = latestQ.data?.id;
+  const { paper, isLoading: papersLoading } = useSelectedPaper();
+  const paperId = paper?.id;
 
   const infoQ = useQuery({
     queryKey: ["infographic", paperId ?? "none"],
-    queryFn: () => getFn({ data: { paperId: paperId! } }),
+    queryFn: () => {
+      if (!paperId) throw new Error("Select a paper first");
+      return getFn({ data: { paperId } });
+    },
     enabled: !!paperId,
   });
 
   const genM = useMutation({
-    mutationFn: (force: boolean) => genFn({ data: { paperId: paperId!, force } }),
+    mutationFn: (force: boolean) => {
+      if (!paperId) throw new Error("Select a paper first");
+      return genFn({ data: { paperId, force } });
+    },
     onSuccess: (row) => {
-      qc.setQueryData(["infographic", paperId!], row);
+      qc.setQueryData(["infographic", paperId], row);
       toast.success("Infographic ready");
     },
     onError: (e: any) => toast.error(e?.message ?? "Generation failed"),
@@ -109,7 +114,7 @@ function InfographicPage() {
   const busy = genM.isPending || (!!paperId && !info && infoQ.isFetched === false) || infoQ.isLoading;
   const baseName = (info?.title ?? "infographic").replace(/[^\w\-]+/g, "_").slice(0, 60) || "infographic";
 
-  const noPaper = !latestQ.isLoading && !paperId;
+  const noPaper = !papersLoading && !paperId;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -117,8 +122,8 @@ function InfographicPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Visual Image Generator</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {latestQ.data ? (
-              <>One clean visual summary of <span className="font-medium text-foreground">{latestQ.data.title}</span>.</>
+            {paper ? (
+              <>One clean visual summary of <span className="font-medium text-foreground">{paper.title}</span>.</>
             ) : "A one-page infographic summary of your uploaded paper."}
           </p>
         </div>

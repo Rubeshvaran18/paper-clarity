@@ -12,6 +12,7 @@ import { getDashboardStats, listPapers } from "@/lib/papers.functions";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/app/")({
+  head: () => ({ meta: [{ title: "Dashboard | Papertwin" }, { name: "description", content: "Upload research papers and explore your personal Papertwin research dashboard." }, { property: "og:title", content: "Dashboard | Papertwin" }, { property: "og:description", content: "Upload research papers and explore your personal Papertwin research dashboard." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
   component: Dashboard,
 });
 

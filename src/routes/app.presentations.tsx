@@ -2,30 +2,32 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listPresentations, deletePresentation, generatePresentation } from "@/lib/generation.functions";
-import { getLatestPaper } from "@/lib/papers.functions";
+import { useSelectedPaper } from "@/components/app/PaperSelection";
 import { Button } from "@/components/ui/button";
 import { Trash2, Play, Loader2, Sparkles, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect, useRef } from "react";
 import { SlideViewer } from "@/components/app/SlideViewer";
 
-export const Route = createFileRoute("/app/presentations")({ component: PresentationsPage });
+export const Route = createFileRoute("/app/presentations")({ head: () => ({ meta: [{ title: "Presentations | Papertwin" }, { name: "description", content: "Create and present AI-generated slide decks from your selected research paper." }, { property: "og:title", content: "Presentations | Papertwin" }, { property: "og:description", content: "Create and present AI-generated slide decks from your selected research paper." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }), component: PresentationsPage });
 
 function PresentationsPage() {
   const list = useServerFn(listPresentations);
   const del = useServerFn(deletePresentation);
   const gen = useServerFn(generatePresentation);
-  const latestFn = useServerFn(getLatestPaper);
   const qc = useQueryClient();
-  const latestQ = useQuery({ queryKey: ["latest-paper"], queryFn: () => latestFn() });
-  const paperId: string | undefined = latestQ.data?.id;
+  const { paper, isLoading: papersLoading } = useSelectedPaper();
+  const paperId = paper?.id;
   const q = useQuery({ queryKey: ["presentations"], queryFn: () => list() });
   const delM = useMutation({
     mutationFn: (id: string) => del({ data: { id } }),
     onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["presentations"] }); },
   });
   const genM = useMutation({
-    mutationFn: () => gen({ data: { paperId: paperId! } }),
+    mutationFn: () => {
+      if (!paperId) throw new Error("Select a paper first");
+      return gen({ data: { paperId } });
+    },
     onSuccess: () => { toast.success("Presentation generated"); qc.invalidateQueries({ queryKey: ["presentations"] }); },
     onError: (e: any) => toast.error(e?.message ?? "Failed"),
   });
@@ -35,15 +37,15 @@ function PresentationsPage() {
   const autoRan = useRef(false);
   useEffect(() => {
     if (autoRan.current) return;
-    if (latestQ.isLoading || q.isLoading) return;
+    if (papersLoading || q.isLoading) return;
     if (!paperId) return;
     if (forPaper.length > 0) return;
     autoRan.current = true;
     genM.mutate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paperId, q.data, q.isLoading, latestQ.isLoading]);
+  }, [paperId, q.data, q.isLoading, papersLoading]);
 
-  const noPaper = !latestQ.isLoading && !paperId;
+  const noPaper = !papersLoading && !paperId;
   const list_ = paperId ? forPaper : (q.data ?? []);
 
   return (
@@ -52,8 +54,8 @@ function PresentationsPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Presentations</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {latestQ.data ? (
-              <>Auto-generated from your latest paper · <span className="font-medium text-foreground">{latestQ.data.title}</span></>
+            {paper ? (
+              <>Auto-generated from your selected paper · <span className="font-medium text-foreground">{paper.title}</span></>
             ) : "AI-generated slide decks from your uploaded papers."}
           </p>
         </div>
@@ -78,10 +80,10 @@ function PresentationsPage() {
         </div>
       )}
 
-      {q.isLoading || latestQ.isLoading ? <div className="h-32 animate-pulse rounded-2xl bg-muted" /> : list_.length === 0 && !genM.isPending && paperId ? (
+      {q.isLoading || papersLoading ? <div className="h-32 animate-pulse rounded-2xl bg-muted" /> : list_.length === 0 && !genM.isPending && paperId ? (
         <div className="rounded-2xl border border-dashed border-border bg-card/40 p-10 text-center text-sm text-muted-foreground">
           <FileText className="mx-auto h-6 w-6 text-muted-foreground" />
-          <div className="mt-2">Preparing your first deck from <span className="font-medium text-foreground">{latestQ.data?.title}</span>…</div>
+          <div className="mt-2">Preparing your first deck from <span className="font-medium text-foreground">{paper?.title}</span>…</div>
         </div>
       ) : (
         <div className="space-y-5">

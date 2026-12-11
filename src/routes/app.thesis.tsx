@@ -8,10 +8,10 @@ import { Loader2, Sparkles, Download, FileDown, RefreshCw, GraduationCap } from 
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { getLatestPaper } from "@/lib/papers.functions";
+import { useSelectedPaper } from "@/components/app/PaperSelection";
 import { generateThesisDoc, getThesisForPaper, saveThesisMarkdown } from "@/lib/thesis.functions";
 
-export const Route = createFileRoute("/app/thesis")({ component: ThesisPage });
+export const Route = createFileRoute("/app/thesis")({ head: () => ({ meta: [{ title: "Auto Thesis Generator | Papertwin" }, { name: "description", content: "Generate, edit and export academic documents from your selected research paper." }, { property: "og:title", content: "Auto Thesis Generator | Papertwin" }, { property: "og:description", content: "Generate, edit and export academic documents from your selected research paper." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }), component: ThesisPage });
 
 const DOC_TYPES: { id: any; label: string; blurb: string }[] = [
   { id: "literature_review", label: "Literature Review", blurb: "Thematic review with gaps & comparison." },
@@ -28,13 +28,12 @@ const DOC_TYPES: { id: any; label: string; blurb: string }[] = [
 ];
 
 function ThesisPage() {
-  const latestFn = useServerFn(getLatestPaper);
   const genFn = useServerFn(generateThesisDoc);
   const getSavedFn = useServerFn(getThesisForPaper);
   const saveFn = useServerFn(saveThesisMarkdown);
   const qc = useQueryClient();
-  const latestQ = useQuery({ queryKey: ["latest-paper"], queryFn: () => latestFn() });
-  const paperId: string | undefined = latestQ.data?.id;
+  const { paper, isLoading: papersLoading } = useSelectedPaper();
+  const paperId = paper?.id;
 
   const [docType, setDocType] = useState<string>("literature_review");
   const [length, setLength] = useState<"short" | "medium" | "detailed">("medium");
@@ -47,7 +46,10 @@ function ThesisPage() {
   // Load cached thesis for the current paper + doc type.
   const savedQ = useQuery({
     queryKey: ["thesis", paperId, docType],
-    queryFn: () => getSavedFn({ data: { paperId: paperId!, docType: docType as any } }),
+    queryFn: () => {
+      if (!paperId) throw new Error("Select a paper first");
+      return getSavedFn({ data: { paperId, docType: docType as any } });
+    },
     enabled: !!paperId,
   });
   useEffect(() => {
@@ -65,12 +67,15 @@ function ThesisPage() {
   }, [savedQ.data, savedQ.isFetched, docType]);
 
   const gen = useMutation({
-    mutationFn: (vars: { sectionOnly?: string }) => genFn({
+    mutationFn: (vars: { sectionOnly?: string }) => {
+      if (!paperId) throw new Error("Select a paper first");
+      return genFn({
       data: {
-        paperId: paperId!, docType: docType as any, length, style, citation, language,
+        paperId, docType: docType as any, length, style, citation, language,
         sectionOnly: vars.sectionOnly, previousMarkdown: vars.sectionOnly ? markdown : undefined,
       },
-    }),
+    });
+    },
     onSuccess: (res: any, vars) => {
       if (vars.sectionOnly && markdown) {
         // Replace the matching section in the existing markdown
@@ -105,7 +110,7 @@ function ThesisPage() {
     return () => clearTimeout(h);
   }, [markdown, paperId, docType, saveFn]);
 
-  const noPaper = !latestQ.isLoading && !paperId;
+  const noPaper = !papersLoading && !paperId;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -115,8 +120,8 @@ function ThesisPage() {
             <GraduationCap className="h-6 w-6 text-primary" /> Auto Thesis Generator
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {latestQ.data ? (
-              <>Generating from your latest paper · <span className="font-medium text-foreground">{latestQ.data.title}</span></>
+            {paper ? (
+              <>Generating from your selected paper · <span className="font-medium text-foreground">{paper.title}</span></>
             ) : "Turn your uploaded paper into a full academic document."}
           </p>
         </div>

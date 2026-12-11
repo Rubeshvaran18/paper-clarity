@@ -17,6 +17,7 @@ import { Mermaid } from "@/components/app/Mermaid";
 import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/app/papers/$paperId")({
+  head: () => ({ meta: [{ title: "Research Paper | Papertwin" }, { name: "description", content: "Read your paper analysis, summaries, diagrams and slides in Papertwin." }, { property: "og:title", content: "Research Paper | Papertwin" }, { property: "og:description", content: "Read your paper analysis, summaries, diagrams and slides in Papertwin." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
   component: PaperDetail,
   notFoundComponent: () => <div className="p-6">Paper not found.</div>,
 });

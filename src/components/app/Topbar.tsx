@@ -2,6 +2,7 @@ import { Bell, Moon, Search, Sun, Menu, LogOut, Settings as SettingsIcon } from 
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PaperSelector } from "@/components/app/PaperSelection";
 import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 import {
@@ -21,7 +22,8 @@ export function Topbar({ onMenu }: { onMenu?: () => void }) {
       <Button variant="ghost" size="icon" className="md:hidden" onClick={onMenu}>
         <Menu className="h-5 w-5" />
       </Button>
-      <div className="relative flex-1 max-w-xl">
+      <PaperSelector />
+      <div className="relative hidden min-w-0 flex-1 max-w-xl xl:block">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Search papers, authors, concepts…"

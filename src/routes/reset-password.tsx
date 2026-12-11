@@ -8,7 +8,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Reset password — Papertwin" }] }),
+  head: () => ({ meta: [
+    { title: "Reset password — Papertwin" },
+    { name: "description", content: "Securely reset your password and return to your Papertwin research workspace." },
+    { property: "og:title", content: "Reset password — Papertwin" },
+    { property: "og:description", content: "Securely reset your password and return to your Papertwin research workspace." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ResetPasswordPage,
 });
 

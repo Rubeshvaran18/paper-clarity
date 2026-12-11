@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { LogOut, Moon, Sun } from "lucide-react";
 
-export const Route = createFileRoute("/app/settings")({ component: SettingsPage });
+export const Route = createFileRoute("/app/settings")({ head: () => ({ meta: [{ title: "Settings | Papertwin" }, { name: "description", content: "Manage your Papertwin account, appearance and session preferences." }, { property: "og:title", content: "Settings | Papertwin" }, { property: "og:description", content: "Manage your Papertwin account, appearance and session preferences." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }), component: SettingsPage });
 
 function SettingsPage() {
   const { user, signOut } = useAuth();

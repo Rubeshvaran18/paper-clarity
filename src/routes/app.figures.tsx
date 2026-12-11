@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Loader2, ScanSearch, Table2, BarChart3, ImageIcon } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { getLatestPaper } from "@/lib/papers.functions";
+import { useSelectedPaper } from "@/components/app/PaperSelection";
 import { listPaperFigures, explainFigure, type ExtractedFigure } from "@/lib/figures.functions";
 
 export const Route = createFileRoute("/app/figures")({
@@ -30,16 +30,18 @@ function iconFor(kind: string) {
 }
 
 function FiguresPage() {
-  const latestFn = useServerFn(getLatestPaper);
   const listFn = useServerFn(listPaperFigures);
   const explainFn = useServerFn(explainFigure);
 
-  const latestQ = useQuery({ queryKey: ["latest-paper"], queryFn: () => latestFn() });
-  const paperId: string | undefined = latestQ.data?.id;
+  const { paper, isLoading: papersLoading } = useSelectedPaper();
+  const paperId = paper?.id;
 
   const figuresQ = useQuery({
     queryKey: ["figures", paperId ?? "none"],
-    queryFn: () => listFn({ data: { paperId: paperId! } }),
+    queryFn: () => {
+      if (!paperId) throw new Error("Select a paper first");
+      return listFn({ data: { paperId } });
+    },
     enabled: !!paperId,
   });
 
@@ -48,8 +50,10 @@ function FiguresPage() {
   const [cache] = useState(new Map<string, string>());
 
   const explainM = useMutation({
-    mutationFn: (f: ExtractedFigure) =>
-      explainFn({ data: { paperId: paperId!, figure: { kind: f.kind, number: f.number, caption: f.caption, context: f.context } } }),
+    mutationFn: (f: ExtractedFigure) => {
+      if (!paperId) throw new Error("Select a paper first");
+      return explainFn({ data: { paperId, figure: { kind: f.kind, number: f.number, caption: f.caption, context: f.context } } });
+    },
     onSuccess: (r, f) => { cache.set(f.key, r.explanation); setExplanation(r.explanation); },
   });
 
@@ -61,7 +65,7 @@ function FiguresPage() {
     explainM.mutate(f);
   }
 
-  const noPaper = !latestQ.isLoading && !paperId;
+  const noPaper = !papersLoading && !paperId;
   const figures = figuresQ.data?.figures ?? [];
 
   return (
@@ -69,8 +73,8 @@ function FiguresPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Smart Figure Interpreter</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {latestQ.data ? (
-            <>Figures, tables and graphs detected in <span className="font-medium text-foreground">{latestQ.data.title}</span>. Click any item for an AI explanation.</>
+          {paper ? (
+            <>Figures, tables and graphs detected in <span className="font-medium text-foreground">{paper.title}</span>. Click any item for an AI explanation.</>
           ) : "AI explanations for every figure, table and graph in your uploaded paper."}
         </p>
       </div>

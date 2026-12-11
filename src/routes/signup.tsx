@@ -10,7 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/signup")({
-  head: () => ({ meta: [{ title: "Create account — Papertwin" }] }),
+  head: () => ({ meta: [
+    { title: "Create account — Papertwin" },
+    { name: "description", content: "Create your Papertwin account to analyze research papers and produce academic outputs." },
+    { property: "og:title", content: "Create account — Papertwin" },
+    { property: "og:description", content: "Create your Papertwin account to analyze research papers and produce academic outputs." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: SignupPage,
 });
 

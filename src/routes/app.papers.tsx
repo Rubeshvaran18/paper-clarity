@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { listPapers, deletePaper } from "@/lib/papers.functions";
 
-export const Route = createFileRoute("/app/papers")({ component: PapersPage });
+export const Route = createFileRoute("/app/papers")({ head: () => ({ meta: [{ title: "My Papers | Papertwin" }, { name: "description", content: "Manage and explore your uploaded research papers in Papertwin." }, { property: "og:title", content: "My Papers | Papertwin" }, { property: "og:description", content: "Manage and explore your uploaded research papers in Papertwin." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }), component: PapersPage });
 
 function PapersPage() {
   const [q, setQ] = useState("");

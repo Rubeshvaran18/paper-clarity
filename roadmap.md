@@ -18,3 +18,9 @@ Audit limitations: inherited explicit-any/formatting lint failures remain; some 
 - [x] Measure automatic image requests and inspect Gemini call paths.
 - [x] Make generation explicit, confirm regeneration, and reuse saved images safely.
 - [x] Verify cached visits and duplicate request protection.
+
+# Vercel deployment
+
+- [x] Configure an explicit Vercel production build without changing Lovable or local deployment.
+- [x] Validate the Vercel configuration, run regression tests, and document the required project settings.
+- [ ] Confirm the next Vercel deployment succeeds after the user syncs these changes and redeploys.

@@ -53,6 +53,14 @@ bun run start:local
 
 The local build explicitly selects Nitro's Node server output. The start command loads the environment files and runs `.output/server/index.mjs`; open the address printed by the server (normally `http://localhost:3000`). Allow that origin's login/reset addresses too, or set `PORT=8080` in `.env.local` and stop the development server first. `bun run build` remains the default hosting build and is not a static-only site build.
 
+## Vercel deployment
+
+The included `vercel.json` explicitly selects TanStack Start and runs `npm run build`. The `package.json` runtime requirement pins Vercel to Node.js 22. In Vercel's project settings, leave **Output Directory** empty; do not configure this as a static Vite site.
+
+Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `GEMINI_API_KEY` for Production and Preview, then redeploy without a build cache after changing the runtime or build settings. Keep `GEMINI_API_KEY` private and never rename it with a `VITE_` prefix. Add the Vercel deployment URL to the authentication provider's allowed redirect URLs for Google sign-in.
+
+The `module.register()` deprecation message and bundle chunk-size message are warnings, not the cause of a failed build. If deployment still fails, copy the first error and stack trace above Vercel's final `Command "..." exited with 1` line.
+
 ## Verification
 
 ```sh

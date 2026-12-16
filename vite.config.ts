@@ -4,6 +4,8 @@
 //     componentTagger (dev-only), VITE_* env injection, @ path alias, React/TanStack dedupe,
 //     error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
+import { fileURLToPath, URL } from "node:url";
+
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 
@@ -15,5 +17,16 @@ export default defineConfig({
   },
   vite: {
     plugins: [mcpPlugin()],
+    ...(process.env.VERCEL === "1"
+      ? {
+          resolve: {
+            alias: {
+              "cloudflare:workers": fileURLToPath(
+                new URL("./src/lib/mcp/cloudflare-workers.vercel.ts", import.meta.url),
+              ),
+            },
+          },
+        }
+      : {}),
   },
 });

@@ -55,7 +55,7 @@ The local build explicitly selects Nitro's Node server output. The start command
 
 ## Vercel deployment
 
-The included `vercel.json` explicitly selects TanStack Start and runs `npm run build`. The `package.json` runtime requirement pins Vercel to Node.js 22. In Vercel's project settings, leave **Output Directory** empty; do not configure this as a static Vite site.
+The included `vercel.json` explicitly selects TanStack Start and runs `npm run build`. The `package.json` runtime requirement pins Vercel to Node.js 22. In Vercel's project settings, leave **Output Directory** empty; do not configure this as a static Vite site. A Vercel-only shim supplies the MCP SDK's optional Cloudflare environment binding while preserving the normal Lovable runtime; no Cloudflare account is required.
 
 Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `GEMINI_API_KEY` for Production and Preview, then redeploy without a build cache after changing the runtime or build settings. Keep `GEMINI_API_KEY` private and never rename it with a `VITE_` prefix. Add the Vercel deployment URL to the authentication provider's allowed redirect URLs for Google sign-in.
 

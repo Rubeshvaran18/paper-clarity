@@ -7,9 +7,9 @@ import { usesLovableGoogleBroker } from "./auth-events";
  * self-hosted deploys (Vercel etc.).
  *
  * The Lovable OAuth broker (`lovable.auth.signInWithOAuth`) only works on
- * *.lovable.app / *.lovable.dev hosts and Lovable-managed custom domains,
- * because the `/~oauth/*` paths are intercepted by Lovable's proxy. On any
- * other host (e.g. Vercel) we fall back to Supabase's own OAuth flow.
+ * Lovable preview/published hosts and Lovable-managed custom domains, because
+ * the `/~oauth/*` paths are intercepted by Lovable's proxy. On any other host
+ * (e.g. Vercel) we fall back to the backend's own Google OAuth flow.
  */
 export async function signInWithGoogle(): Promise<{ error?: string }> {
   const host = typeof window !== "undefined" ? window.location.hostname : "";

@@ -57,7 +57,9 @@ The local build explicitly selects Nitro's Node server output. The start command
 
 The included `vercel.json` explicitly selects TanStack Start and runs `npm run build`. The `package.json` runtime requirement pins Vercel to Node.js 22. In Vercel's project settings, leave **Output Directory** empty; do not configure this as a static Vite site. A Vercel-only shim supplies the MCP SDK's optional Cloudflare environment binding while preserving the normal Lovable runtime; no Cloudflare account is required.
 
-Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `GEMINI_API_KEY` for Production and Preview, then redeploy without a build cache after changing the runtime or build settings. Keep `GEMINI_API_KEY` private and never rename it with a `VITE_` prefix. Add the Vercel deployment URL to the authentication provider's allowed redirect URLs for Google sign-in.
+Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `GEMINI_API_KEY` for Production and Preview, then redeploy without a build cache after changing the runtime or build settings. Keep `GEMINI_API_KEY` private and never rename it with a `VITE_` prefix.
+
+Vercel cannot use Lovable's hosted Google sign-in broker. In the backend's Google sign-in settings, add your own Google OAuth web-client ID and secret, then add the backend's Google callback address to that client in Google Cloud Console. Add `https://your-deployment.vercel.app/login` to the backend's allowed redirect addresses. Without those Google credentials, the backend rejects Vercel sign-in with `missing OAuth secret`; this is separate from the Gemini API key.
 
 The `module.register()` deprecation message and bundle chunk-size message are warnings, not the cause of a failed build. If deployment still fails, copy the first error and stack trace above Vercel's final `Command "..." exited with 1` line.
 

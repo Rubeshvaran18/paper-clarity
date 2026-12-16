@@ -26,3 +26,11 @@ Audit limitations: inherited explicit-any/formatting lint failures remain; some 
 - [x] Sync the deployment configuration through commit `c47df11`.
 - [x] Add a Vercel-only MCP environment shim; verify Vite resolution, manifest generation, 17 regression tests, and preview builds.
 - [ ] Sync this fix and redeploy Vercel without the build cache to confirm the hosted result.
+
+# Google sign-in
+
+- [x] Reproduce the rejected Google OAuth request and audit both login and signup entry points.
+- [x] Repair the shared Google sign-in path without changing email/password authentication.
+- [x] Verify both preview buttons select the managed broker and document Vercel's separate Google credential setup.
+
+A real Google account completion was not available in the browser check. Vercel sign-in remains blocked until the user adds a Google OAuth web-client ID and secret in the backend's Google sign-in settings and allows the Vercel login return address.

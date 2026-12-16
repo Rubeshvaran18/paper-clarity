@@ -30,9 +30,15 @@ test("token refresh and initial session do not refetch all protected pages", () 
   assert.equal(isIdentityChange("SIGNED_OUT"), true);
   assert.equal(isIdentityChange("USER_UPDATED"), true);
 });
-test("local and external hosts do not use the Lovable-only Google broker", () => {
+test("only Lovable-hosted previews and sites use the managed Google broker", () => {
   assert.equal(usesLovableGoogleBroker("localhost"), false);
   assert.equal(usesLovableGoogleBroker("127.0.0.1"), false);
   assert.equal(usesLovableGoogleBroker("papertwin.vercel.app"), false);
   assert.equal(usesLovableGoogleBroker("papertwin.lovable.app"), true);
+  assert.equal(usesLovableGoogleBroker("id-preview--project.lovable.app"), true);
+  assert.equal(usesLovableGoogleBroker("project.lovableproject.com"), true);
+  assert.equal(usesLovableGoogleBroker("project.lovableproject-dev.com"), true);
+  assert.equal(usesLovableGoogleBroker("project.gpt-eng.com"), true);
+  assert.equal(usesLovableGoogleBroker("project.gptengineer.run"), true);
+  assert.equal(usesLovableGoogleBroker("lovableproject.com.example.org"), false);
 });

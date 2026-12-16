@@ -23,4 +23,5 @@ Audit limitations: inherited explicit-any/formatting lint failures remain; some 
 
 - [x] Configure an explicit Vercel production build without changing Lovable or local deployment.
 - [x] Validate the Vercel configuration, run regression tests, and document the required project settings.
-- [ ] Confirm the next Vercel deployment succeeds after the user syncs these changes and redeploys.
+- [ ] Sync commit `84a3f98` (and the final checklist update) to GitHub through the project's Git integration.
+- [ ] Redeploy the Vercel project without the build cache and confirm the result.

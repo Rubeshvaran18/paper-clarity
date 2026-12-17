@@ -13,11 +13,11 @@ Audit limitations: inherited explicit-any/formatting lint failures remain; some 
 - [x] Connect chat, images, figures, presentations, and thesis to the selected paper.
 - [x] Verify switching papers and mobile layouts.
 
-# Minimal visual image usage
+# Flowcharts replace the Visual Image Generator
 
-- [x] Measure automatic image requests and inspect Gemini call paths.
-- [x] Make generation explicit, confirm regeneration, and reuse saved images safely.
-- [x] Verify cached visits and duplicate request protection.
+- [x] Remove the Visual Image Generator page, links, and image-generation code.
+- [x] Add a Flowcharts page that turns the selected paper into simple saved flowcharts with downloads.
+- [x] Verify generation, saved reload, and downloads in the running app.
 
 # Vercel deployment
 

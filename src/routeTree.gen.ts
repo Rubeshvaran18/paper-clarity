@@ -20,7 +20,7 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppChatRouteImport } from './routes/app.chat'
 import { Route as AppFiguresRouteImport } from './routes/app.figures'
-import { Route as AppInfographicRouteImport } from './routes/app.infographic'
+import { Route as AppFlowchartsRouteImport } from './routes/app.flowcharts'
 import { Route as AppPapersRouteImport } from './routes/app.papers'
 import { Route as AppPresentationsRouteImport } from './routes/app.presentations'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
@@ -85,9 +85,9 @@ const AppFiguresRoute = AppFiguresRouteImport.update({
   path: '/figures',
   getParentRoute: () => AppRoute,
 } as any)
-const AppInfographicRoute = AppInfographicRouteImport.update({
-  id: '/infographic',
-  path: '/infographic',
+const AppFlowchartsRoute = AppFlowchartsRouteImport.update({
+  id: '/flowcharts',
+  path: '/flowcharts',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPapersRoute = AppPapersRouteImport.update({
@@ -133,7 +133,7 @@ export interface FileRoutesByFullPath {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/app/chat': typeof AppChatRoute
   '/app/figures': typeof AppFiguresRoute
-  '/app/infographic': typeof AppInfographicRoute
+  '/app/flowcharts': typeof AppFlowchartsRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
@@ -152,7 +152,7 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/app/chat': typeof AppChatRoute
   '/app/figures': typeof AppFiguresRoute
-  '/app/infographic': typeof AppInfographicRoute
+  '/app/flowcharts': typeof AppFlowchartsRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
@@ -173,7 +173,7 @@ export interface FileRoutesById {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/app/chat': typeof AppChatRoute
   '/app/figures': typeof AppFiguresRoute
-  '/app/infographic': typeof AppInfographicRoute
+  '/app/flowcharts': typeof AppFlowchartsRoute
   '/app/papers': typeof AppPapersRouteWithChildren
   '/app/presentations': typeof AppPresentationsRoute
   '/app/settings': typeof AppSettingsRoute
@@ -195,7 +195,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/app/chat'
     | '/app/figures'
-    | '/app/infographic'
+    | '/app/flowcharts'
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
@@ -214,7 +214,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/app/chat'
     | '/app/figures'
-    | '/app/infographic'
+    | '/app/flowcharts'
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
@@ -234,7 +234,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/app/chat'
     | '/app/figures'
-    | '/app/infographic'
+    | '/app/flowcharts'
     | '/app/papers'
     | '/app/presentations'
     | '/app/settings'
@@ -335,11 +335,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFiguresRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/infographic': {
-      id: '/app/infographic'
-      path: '/infographic'
-      fullPath: '/app/infographic'
-      preLoaderRoute: typeof AppInfographicRouteImport
+    '/app/flowcharts': {
+      id: '/app/flowcharts'
+      path: '/flowcharts'
+      fullPath: '/app/flowcharts'
+      preLoaderRoute: typeof AppFlowchartsRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/papers': {
@@ -402,7 +402,7 @@ const AppPapersRouteWithChildren = AppPapersRoute._addFileChildren(
 interface AppRouteChildren {
   AppChatRoute: typeof AppChatRoute
   AppFiguresRoute: typeof AppFiguresRoute
-  AppInfographicRoute: typeof AppInfographicRoute
+  AppFlowchartsRoute: typeof AppFlowchartsRoute
   AppPapersRoute: typeof AppPapersRouteWithChildren
   AppPresentationsRoute: typeof AppPresentationsRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -413,7 +413,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppChatRoute: AppChatRoute,
   AppFiguresRoute: AppFiguresRoute,
-  AppInfographicRoute: AppInfographicRoute,
+  AppFlowchartsRoute: AppFlowchartsRoute,
   AppPapersRoute: AppPapersRouteWithChildren,
   AppPresentationsRoute: AppPresentationsRoute,
   AppSettingsRoute: AppSettingsRoute,

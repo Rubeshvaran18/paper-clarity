@@ -42,6 +42,6 @@ function AppLayout() {
 function PaperOutlet() {
   const { paper } = useSelectedPaper();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const paperTool = ["/app/chat", "/app/infographic", "/app/figures", "/app/presentations", "/app/thesis"].includes(pathname);
+  const paperTool = ["/app/chat", "/app/flowcharts", "/app/figures", "/app/presentations", "/app/thesis"].includes(pathname);
   return <Outlet key={paperTool ? paper?.id ?? "none" : "workspace"} />;
 }

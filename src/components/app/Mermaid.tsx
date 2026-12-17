@@ -4,7 +4,7 @@ let mermaidPromise: Promise<any> | null = null;
 function loadMermaid() {
   if (!mermaidPromise) {
     mermaidPromise = import("mermaid").then((m) => {
-      m.default.initialize({ startOnLoad: false, theme: "default", securityLevel: "loose", fontFamily: "inherit" });
+      m.default.initialize({ startOnLoad: false, theme: "default", securityLevel: "strict", fontFamily: "ui-sans-serif, system-ui, sans-serif", htmlLabels: false, flowchart: { htmlLabels: false } });
       return m.default;
     });
   }

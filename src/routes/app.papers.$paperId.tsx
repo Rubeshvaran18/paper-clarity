@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText, MessageSquare, Share2, Sparkles, Loader2, Trash2, Play } from "lucide-react";
+import { ArrowLeft, FileText, MessageSquare, Share2, Sparkles, Loader2, Trash2, Play, Workflow } from "lucide-react";
 import { useState } from "react";
 import { SlideViewer } from "@/components/app/SlideViewer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -130,7 +130,7 @@ function PaperDetail() {
                 <div className="text-sm font-semibold">Quick actions</div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <Link to="/app/chat" search={{ paperId } as any} className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><MessageSquare className="h-3.5 w-3.5 text-primary" /> Ask AI</Link>
-                  <Link to="/app/infographic" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><FileText className="h-3.5 w-3.5 text-primary" /> Infographic</Link>
+                  <Link to="/app/flowcharts" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><Workflow className="h-3.5 w-3.5 text-primary" /> Flowcharts</Link>
                   <Link to="/app/presentations" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs hover:bg-accent"><Play className="h-3.5 w-3.5 text-primary" /> Slides</Link>
                 </div>
               </div>

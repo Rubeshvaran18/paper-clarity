@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard, FileText, MessageSquare, Images,
+  LayoutDashboard, FileText, MessageSquare, Workflow,
   Presentation, Settings, Sparkles, Plus, GraduationCap, ScanSearch,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ const nav: { to: string; label: string; icon: any; exact?: boolean }[] = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/app/papers", label: "My Papers", icon: FileText },
   { to: "/app/chat", label: "AI Chat", icon: MessageSquare },
-  { to: "/app/infographic", label: "Visual Image Generator", icon: Images },
+  { to: "/app/flowcharts", label: "Flowcharts", icon: Workflow },
   { to: "/app/figures", label: "Smart Figure Interpreter", icon: ScanSearch },
   { to: "/app/presentations", label: "Presentations", icon: Presentation },
   { to: "/app/thesis", label: "Auto Thesis", icon: GraduationCap },

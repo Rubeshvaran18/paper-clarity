@@ -1,6 +1,6 @@
 # Papertwin
 
-Papertwin is a TanStack Start / React research workspace with authenticated paper uploads, Gemini analysis and chat, scientific visuals, figure interpretation, presentations, academic documents, and read-only MCP tools.
+Papertwin is a TanStack Start / React research workspace with authenticated paper uploads, Gemini analysis and chat, simple flowcharts, figure interpretation, presentations, academic documents, and read-only MCP tools.
 
 ## Run on your computer
 
@@ -70,7 +70,7 @@ bun run test
 bun run lint
 ```
 
-Regression tests cover paper selection, duplicate image-request protection, upload formats and the 50MB limit, arXiv URL validation, and local Google sign-in host selection. The inherited lint configuration also treats legacy explicit `any` types and formatting differences as errors; these are separate from page/runtime failures and remain cleanup work where not changed by this audit.
+Regression tests cover paper selection, flowchart building, upload formats and the 50MB limit, arXiv URL validation, and local Google sign-in host selection. The inherited lint configuration also treats legacy explicit `any` types and formatting differences as errors; these are separate from page/runtime failures and remain cleanup work where not changed by this audit.
 
 ## Upload and AI troubleshooting
 
@@ -78,7 +78,7 @@ Regression tests cover paper selection, duplicate image-request protection, uplo
 - Upload requires a signed-in account and the existing private `papers` storage bucket and application tables.
 - Failed downloads or analysis now mark the paper as failed instead of leaving it permanently processing.
 - AI quota/billing errors come from Google; replacing the API key does not automatically add quota.
-- Scientific images are generated only when requested; saved images are reused. Do not trigger image generation to test an empty screen.
+- Flowcharts are generated only when requested and saved per paper; they use the Gemini text model, not image generation.
 - Generated thesis content renders as Markdown, not executable HTML.
 
 ## Deployment status

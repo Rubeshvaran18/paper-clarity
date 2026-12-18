@@ -13,6 +13,9 @@
     "build:local": "node --env-file=.env --env-file-if-exists=.env.local scripts/build-local.mjs",
     "start:local": "node --env-file=.env --env-file-if-exists=.env.local .output/server/index.mjs",
     "test": "bun test src/lib",
+    "test:selenium": "node tests/selenium-smoke.mjs",
+    "test:mobile": "node tests/selenium-smoke.mjs",
+    "test:load": "node tests/load.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -100,6 +103,7 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
     "prettier": "^3.7.3",
+    "selenium-webdriver": "^4.39.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
     "vite": "^7.3.1"

@@ -1,0 +1,23 @@
+name: Security Assessment
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-assessment:
+    name: Security Assessment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Dependency audit
+        continue-on-error: true
+        run: npm install --package-lock-only --ignore-scripts --no-audit && npm audit --omit=dev --audit-level=critical

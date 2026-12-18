@@ -1,0 +1,29 @@
+name: Appium Mobile Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  appium-mobile-tests:
+    name: Appium Mobile Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: browser-actions/setup-chrome@v1
+      - run: bun install --frozen-lockfile
+      - name: Start app
+        run: bun run dev --host 127.0.0.1 --port 4173 > /tmp/paper-clarity.log 2>&1 &
+      - name: Wait for app
+        run: for i in {1..30}; do curl --fail --silent http://127.0.0.1:4173/login >/dev/null && exit 0; sleep 2; done; cat /tmp/paper-clarity.log; exit 1
+      - name: Mobile browser smoke test
+        env:
+          MOBILE_TEST: "1"
+        run: bun run test:mobile
